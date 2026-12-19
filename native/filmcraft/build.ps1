@@ -1,10 +1,10 @@
 param([string]$OutputDirectory = '', [ValidateSet('false','thin')][string]$WholeProgram = 'thin')
 $ErrorActionPreference = 'Stop'
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$e44Root = [IO.Path]::GetFullPath((Join-Path $projectRoot 'verification-runs/e44'))
-if (-not (Test-Path Q:/)) { subst Q: $e44Root }
+$inputRoot = [IO.Path]::GetFullPath((Join-Path $projectRoot 'native/filmcraft/build-inputs'))
+if (-not (Test-Path Q:/)) { subst Q: $inputRoot }
 $mapping = (subst | Where-Object { $_ -like 'Q:*' }) -join ''
-if ($mapping -notlike "*$e44Root*") { throw 'Q: is not this E44 developer workspace' }
+if ($mapping -notlike "*$inputRoot*") { throw 'Q: is not the Framilo native build workspace' }
 $sourceRoot = 'Q:/filmcraft-source/filmcraft-176e6a9c585fd29e4b18d691663fe88a936c5b37'
 node (Join-Path $PSScriptRoot 'patch-upstream.cjs') $sourceRoot
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -22,7 +22,7 @@ $env:CARGO_PROFILE_RELEASE_LTO=$WholeProgram
 $env:CARGO_PROFILE_RELEASE_DEBUG='0'
 $env:CARGO_PROFILE_RELEASE_STRIP='symbols'
 $env:CARGO_INCREMENTAL='0'
-$used = (Get-ChildItem -LiteralPath $e44Root -Recurse -File | Measure-Object Length -Sum).Sum
+$used = (Get-ChildItem -LiteralPath $inputRoot -Recurse -File | Measure-Object Length -Sum).Sum
 if ($used -gt 7.5GB) { throw 'Approaching 8 GiB cumulative developer budget' }
 $stamp = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
 $logPath = "Q:/filmcraft-test/native-build-$stamp.log"
@@ -32,7 +32,7 @@ $ErrorActionPreference = 'Continue'
 $buildExitCode = $LASTEXITCODE
 $ErrorActionPreference = 'Stop'
 if ($buildExitCode -ne 0) { exit $buildExitCode }
-if (-not $OutputDirectory) { $OutputDirectory = Join-Path $projectRoot 'plugin/bin' }
+if (-not $OutputDirectory) { $OutputDirectory = Join-Path $projectRoot 'packages/player-core/bin' }
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 if (-not $OutputDirectory.StartsWith($projectRoot+[IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Output must remain in project workspace' }
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null

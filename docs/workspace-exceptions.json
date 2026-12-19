@@ -1,6 +1,0 @@
-{
-  "reason": "User confirmed Codex UI restart checks complete; all three temporary probes and staged additions have been removed. No active workspace exceptions.",
-  "sourceManifest": "docs/history/2026-10-31/source-manifest.json",
-  "closureRecord": "docs/progress/2026-10-31-probe-cleanup.md",
-  "inheritedDetails": []
-}

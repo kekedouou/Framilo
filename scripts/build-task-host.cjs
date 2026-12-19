@@ -2,7 +2,7 @@
 // Compile the small Windows guard with the compiler already shipped on Windows.
 // Explicit development command; never installs software or runs Eagle.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawnSync } = require('child_process');
-const root = path.resolve(__dirname, '..'), native = path.join(root, 'plugin/native');
+const root = path.resolve(__dirname, '..'), native = path.join(root, 'packages/player-core/native');
 const source = path.join(native, 'task-host.cs'), output = path.join(native, 'task-host.local.exe');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const compiler = path.join(process.env.WINDIR || 'C:\\Windows', 'Microsoft.NET/Framework64/v4.0.30319/csc.exe');

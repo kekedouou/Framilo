@@ -1,8 +1,0 @@
-# Archived A/B window prototype
-
-- This prototype is frozen, not a second production implementation. Follow root AGENTS; historical approvals do not authorize new loading, measurements, writes, cleanup or product changes. New work must state applicable scope, inputs, directories and budgets.
-- Preserve source, ignored local configuration and original evidence. Never change source media, scan/import a library or overwrite old results; models and isolated checks do not prove real Eagle or user acceptance.
-- No direct metadata.json writes, player injection or native bidirectional playback sync. Any newly authorized annotation test still requires dedicated assets and a proposal/asset/time/text-matched write-approval.json; the plugin cannot create approval. Unknown writes are checked before retry; deletion is limited to authorized receipt IDs. This experiment gate is not a product-user workflow.
-- Keep tools-b.json, write-approval.json and evidence local. Use existing Node/FFmpeg only; cache-b/cache-b-test cleanup requires ownership and complete inventory, no recursion through unknown paths or links. Existing media/frame/disk/frame-size/sampling limits remain unless explicitly changed.
-- check.cjs is a local/VM check; check-b.cjs generates isolated synthetic media. assess-b.cjs --verify-only reads existing records; its default creates a separate dated recalculation, so do not run by default. Eagle loading requires applicable current authorization and plugin.path validation.
-- [Original boundaries and evidence context](../../docs/history/prototype-rules-2026-11-04.md#ab窗口原型) remain historical.

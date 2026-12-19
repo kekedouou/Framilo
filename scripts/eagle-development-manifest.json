@@ -1,0 +1,28 @@
+{
+  "id": "EVAVIDEOANALYSIS20261011",
+  "version": "1.2.0",
+  "platform": "win",
+  "arch": "x64",
+  "name": "Framilo",
+  "logo": "/runtime/logo.png",
+  "keywords": [
+    "视频",
+    "逐帧",
+    "分析"
+  ],
+  "dependencies": ["ffmpeg"],
+  "devTools": false,
+  "main": {
+    "url": "runtime/index.html",
+    "show": false,
+    "width": 1120,
+    "height": 760,
+    "minWidth": 320,
+    "minHeight": 300,
+    "frame": false,
+    "resizable": true,
+    "multiple": false,
+    "runAfterInstall": false,
+    "backgroundColor": "#000000"
+  }
+}

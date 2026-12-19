@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Framilo 是 Windows 上的视频参考与标注播放器。逐帧查看本地视频，循环播放动作片段，把圈画和笔记留在对应帧上。">
+  <title>Framilo · 视频参考与标注播放器</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="theme.css">
+  <script defer src="showcase.js"></script>
+</head>
+<body id="top">
+<div class="presentation">
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Framilo 首页">
+      <svg viewBox="0 0 128 128" aria-hidden="true"><path fill="#f5f7f8" d="M24 112V49C24 27 40 14 63 14H108V34H65C51 34 44 41 44 53V58H93V78H44V112Z"/><path fill="#9ebfd8" d="M65 14H108V34H65Z"/></svg>Framilo
+    </a>
+    <a class="repo" href="https://github.com/kekedouou/Framilo" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .4a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58v-2.23c-3.35.73-4.05-1.42-4.05-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.75.08-.73.08-.73 1.21.08 1.85 1.24 1.85 1.24 1.07 1.84 2.82 1.31 3.51 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.48-1.34-5.48-5.94 0-1.32.47-2.39 1.24-3.23-.13-.31-.54-1.54.12-3.19 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.88.12 3.19.77.84 1.24 1.91 1.24 3.23 0 4.61-2.81 5.63-5.49 5.93.43.37.82 1.1.82 2.22v3.31c0 .32.21.7.83.58A12 12 0 0 0 12 .4Z"/></svg>GitHub
+    </a>
+  </div>
+</header>
+<main>
+  <div class="track" aria-hidden="true">
+    <div id="overview"></div>
+    <div id="observe"></div>
+    <div id="pen"></div>
+    <div id="records"></div>
+    <div id="try"></div>
+  </div>
+  <div class="pin" data-scene="overview">
+    <div class="ambience" aria-hidden="true">
+      <div class="wash"></div>
+      <div class="ruler"><i></i><i></i></div>
+    </div>
+    <section class="hero" aria-labelledby="headline">
+      <h1 id="headline">视频参考与<span>标注<svg viewBox="0 0 160 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 13Q55 1 156 5Q117 6 87 13"/></svg></span>播放器</h1>
+      <p>用 Framilo 逐帧拆解本地视频，把圈画和笔记留在对应的那一帧。</p>
+      <div class="actions">
+        <a class="primary" href="https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0h7.4v7.4H0zM8.6 0H16v7.4H8.6zM0 8.6h7.4V16H0zM8.6 8.6H16V16H8.6z"/></svg>下载 Windows 版</a>
+        <p id="availability" hidden></p>
+      </div>
+    </section>
+    <section class="chapters" aria-label="功能演示">
+      <div class="copy" data-scene="observe">
+        <h2>把一瞬间拆成一帧帧</h2>
+        <p>逐帧看清撞击的瞬间，再把前后几帧连起来，循环慢放。</p>
+      </div>
+      <div class="copy" data-scene="pen">
+        <h2>在画面上留下观察</h2>
+        <p>圈出光源，记下光晕的变化。下次回到这一帧，圈画和笔记都在。</p>
+      </div>
+      <div class="copy" data-scene="records">
+        <h2>从笔记回到画面</h2>
+        <p>在视频库里浏览圈画，从缩略图回到原画面，还能在侧栏翻看同一段视频的笔记。</p>
+      </div>
+      <div class="copy" data-scene="try">
+        <h2>现在，轮到你了</h2>
+        <p>拖动样片，试试慢放和圈画。切到主界面，还能换一段视频。</p>
+      </div>
+    </section>
+    <div class="focus">
+      <div class="window">
+        <div id="stage" role="group" aria-label="Framilo 独立版">
+          <div class="player-status">
+            <span role="status">正在载入播放器…</span>
+            <button type="button" hidden>重新加载</button>
+          </div>
+          <div id="pointer" aria-hidden="true" hidden>
+            <svg viewBox="0 0 24 30" fill="#fff" stroke="#080c12" stroke-width="1.5" stroke-linejoin="round"><path d="M1 1 2 24 8 18 13 28 18 25 13 16 22 16Z"/></svg>
+          </div>
+          <button id="enter" aria-label="开始自由体验" hidden></button>
+        </div>
+      </div>
+      <div class="steps" hidden></div>
+      <p class="caption" aria-live="polite" hidden></p>
+    </div>
+  </div>
+</main>
+</div>
+<footer class="wrap">
+  <div class="manual">
+    <h3>操作指南</h3>
+    <p>单击画面或按空格播放、暂停。滚轮逐帧，左右拖动定位，上下拖动调速。</p>
+    <p>R 选片段　L 循环　N 标注　B 记录　按住右键打开轮盘</p>
+    <p>网页只播放内置无声样片。标注与设置仅在本页生效，刷新后清空。Windows 独立版支持本地视频和标注保存。</p>
+    <p class="guide-links"><a href="guide.html" target="_blank" rel="noopener">Windows 使用指南</a><a href="guide.html#version" target="_blank" rel="noopener">1.0.0 更新说明</a><a href="guide.html#privacy" target="_blank" rel="noopener">隐私与许可</a></p>
+  </div>
+  <div class="credits">
+    <h3>素材来源</h3>
+    <p><a href="https://commons.wikimedia.org/wiki/File:Charge_-_Blender_Open_Movie-full_movie.webm">Charge</a> © Blender Foundation | <a href="https://studio.blender.org/charge">studio.blender.org/charge</a></p>
+    <p><a href="https://commons.wikimedia.org/wiki/File:WING_IT%21_-_Blender_Open_Movie-full_movie.webm">Wing It!</a> (CC) Blender Foundation | <a href="https://studio.blender.org/projects/wing-it/pages/licensing/">studio.blender.org</a></p>
+    <p><a href="https://commons.wikimedia.org/wiki/File:Spring_-_Blender_Open_Movie.webm">Spring</a> © Blender Foundation | <a href="https://studio.blender.org/projects/spring/pages/about/">cloud.blender.org/spring</a></p>
+    <p>按 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 截取、静音、缩放和转码，另加标注与变速演示。</p>
+  </div>
+</footer>
+
+</body>
+</html>

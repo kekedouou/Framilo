@@ -1,9 +1,0 @@
-# Archived color and quality prototype
-
-- This prototype is frozen, not a second production implementation. Follow root AGENTS; historical approvals do not authorize new loading, measurements, writes, cleanup or product changes. New work must state applicable scope, inputs, directories and budgets.
-- Preserve source, ignored local configuration and original evidence. Never change source media, scan/import a library or overwrite old results; models and isolated checks do not prove real Eagle or user acceptance.
-- The color experiment is closed; do not restart fine-sharpness investigation, change JPEG defaults, implement E03, whole-video lossless caching or the rejected lightweight-drag/high-quality-stop route from old approvals. Production/Beta/external installations are outside this prototype scope.
-- No host-main-window injection/private IPC or system/video/GPU color changes. Use existing dependencies only. Any new capture/measurement needs applicable authorization; source metadata, Canvas samples and user appearance conclusions remain distinct.
-- Existing ceilings: scratch at most 2 GiB; verification-runs/evolution-01 evidence at most 16 MiB, 256 KiB per file, 128 files. The former capture allowance of 32 MiB counts within scratch; source sampling was at most one second/60 frames at 1080p with no upscaling. These ceilings do not grant new sampling or capture permission.
-- Stop callbacks/tracks and release video/Canvas/bitmaps/readers before replacing inputs or cleaning generated files. Keep temporary captures, configuration and evidence local; observation needs user initiation, no source paths/names/annotations/images in usage traces and no synchronous bulk capture in the window. Stopping a tool must not close the user player.
-- [Original experiment rules](../../docs/history/prototype-rules-2026-11-04.md#颜色与画质原型) preserve remaining test-specific detail; do not execute old stage instructions.

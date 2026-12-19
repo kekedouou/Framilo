@@ -1,0 +1,10 @@
+{
+  "name": "framilo-standalone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Framilo standalone Windows application",
+  "main": "main.cjs",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "43.10.1" }
+}

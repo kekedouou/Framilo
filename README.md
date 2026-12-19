@@ -1,88 +1,118 @@
-# Framilo
+<p align="center"><img src="site/icon.svg" width="100" alt="Framilo"></p>
+<h1 align="center">Framilo</h1>
+<p align="center">把动作拆成帧，把笔记留在画面上。<br>给动画师、特效师和剪辑师的 Windows 视频参考工具。</p>
+<p align="center">
+  <a href="README.en.md">English</a> ·
+  <a href="https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0"><b>下载 Windows 版</b></a> ·
+  <a href="https://kekedouou.github.io/Framilo/">官网</a> ·
+  <a href="https://kekedouou.github.io/Framilo/#try">在线体验</a> ·
+  <a href="https://kekedouou.github.io/Framilo/guide.html">使用指南</a>
+</p>
 
-**选一段视频，慢下来，看清每一帧。**
+<p align="center"><a href="https://kekedouou.github.io/Framilo/#try"><img src="docs/assets/framilo-player.gif" width="860" alt="在独立版中圈出翻转的头盔，保存文字标注并打开记录栏。点击在线体验"></a></p>
 
-Framilo 是 Eagle 中的视频参考与标注播放器，为特效、动画与视频创作者提供逐帧观察、关键画面标注和参考记录回看。
+镜头只有两秒。角色抬头，头盔脱落，翻转着飞了出去。用 Framilo 看参考时，你可以把「什么时候脱落」和「怎么转的」分成两条笔记，各自留在对应的画面上。
 
-[开始使用](#开始使用) · [常用操作](#常用操作) · [性能与限制](#性能与限制) · [你的数据](#你的数据) · [开发与许可](#开发与许可)
+**Windows x64 · 1.0.0 · 个人与商业使用免费**。独立版离线运行，无需账号或 Eagle。点击上方动图可在官网试用内置样片。
 
-## 看清细节
+## 选出要反复看的几帧
 
-后台生成预览代理，支持拖动定位、逐帧查看、慢放与片段循环。点击画面或按空格播放、暂停，滚轮逐帧观察；选择片段后，可以反复查看一段动作的变化。
+左右拖动画面找到动作起点，滚动滚轮逐帧微调。按 **R** 在时间轴上选取一段，再按 **R** 确认。两端之间的色带就是选区。按 **L** 切换循环，上下拖动画面调整播放速度。
 
-## 把发现记在画面上
+<p align="center"><img src="docs/assets/framilo-range-detail.png" width="670" alt="时间轴上两端标记之间的循环范围"></p>
 
-按 N 添加标注，用文字说明重点，或用手写、箭头、矩形、椭圆和画面文字圈出细节。文字与圈画一起保存，便于在回看时理解当时的观察。
+## 圈出重点
 
-## 快速找到想看的位置
+按 **N** 进入标注。用画笔勾出头盔的轮廓，或用箭头指出运动方向。选一个和背景反差大的颜色，写下观察，按 **Enter** 保存。
 
-通过记录缩略图辨认已标记的画面，点击返回对应位置；也可以拖动画面或时间轴定位。
+<p align="center"><img src="docs/assets/framilo-tools-detail.png" width="300" alt="画笔、箭头和圈画颜色"></p>
 
-快速拖动时会跳过部分中间帧，松手后准确定位。目标准确帧尚未就绪时，可能暂时保留上一张画面，此时不能基于旧画面保存新标注。
+## 在两条笔记间来回对照
 
-## 开始使用
+按 **B** 展开记录栏，单击缩略图就能比较头盔刚脱落和翻转后的姿态。回到视频库，也可以双击标注缩略图直接定位。收藏视频、归入分类或保存标注，都能把它留在库中。
 
-需要 **Windows x64、Eagle 4.0 Build 22 或更高版本**，无需升级到最新版本。使用时不用另装 Node.js 或 Rust。
+<p align="center"><img src="docs/assets/framilo-records-detail.png" width="520" alt="两张记录缩略图和当前帧上保存的黄色圈画"></p>
 
-1. 在 Eagle 插件中心安装 **FFmpeg 依赖插件**。
-2. 通过 Eagle 安装 Framilo；使用 `.eagleplugin` 文件时，通过 Eagle 打开并安装。
-3. 在 Eagle 中选中一个本地视频，再打开 Framilo。
-4. 开始播放、逐帧观察或添加标注，按 B 查看记录。
+## 画质与显示
 
-支持 **MP4/M4V、MOV、MKV、WebM**，实际兼容性取决于视频编码。GitHub 源码 ZIP 不是 `.eagleplugin` 安装包。
+按 **O** 打开设置。左图是画质菜单，带图标的档位可以切换已有代理。右图是显示选项，可以切换明暗主题和缓存绿条。
 
-若提示缺少接口，请确认 Eagle 版本符合要求，并重启 Eagle 后重新打开 Framilo。
+<p align="center">
+  <img src="docs/assets/framilo-quality-detail.png" width="48%" alt="画质与代理开关">
+  <img src="docs/assets/framilo-display-dark-detail.png" width="48%" alt="主题与缓存绿条设置">
+</p>
+
+反复拖动高分辨率视频时，可以在视频封面按住右键，向上移动后松开，按提示生成代理。向右移动后松开可切换已有代理，关闭会保留文件。帧缓存默认内存额度为 4 GiB。[代理与帧缓存说明](docs/engineering/video-proxy-and-frame-cache.md)
+
+## Windows 独立版
+
+1. 打开 [1.0.0 发行页](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0)，在 **Assets** 中只下载 **Framilo-1.0.0-win-x64-Setup.exe**。安装包已包含媒体工具。
+2. 首版未做数字签名，Windows 可能提示发布者未知。在下载目录用 PowerShell 核对下方摘要。来源不明、摘要不符或系统阻止时，请停止安装。
+3. 运行安装程序，选择安装位置。打开 Framilo，把本地视频拖进窗口。关闭窗口后程序会驻留，从系统托盘可以恢复或退出。
+
+<details>
+<summary>核对安装包 SHA-256</summary>
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Framilo-1.0.0-win-x64-Setup.exe'
+```
+
+`17c9efef4c78afd4359e299f5ca4ff7d5f6507fd866c622db240daf671dfb43c`
+
+</details>
 
 ## 常用操作
 
-| 操作 | 用途 |
+| 操作 | 快捷方式 |
 | --- | --- |
-| 点击画面 / 空格 | 播放、暂停 |
-| 画面或时间轴内滚轮、`[` / `]` | 前后逐帧查看；滚轮步长可在设置中调整 |
-| 左键左右拖动画面 / 拖动时间轴 | 定位画面 |
-| 左键上下拖动画面 | 调整倍速 |
-| Z / X / C | 恢复正常速度 / 减速 / 加速 |
-| N | 进入标注 |
-| 短按 R | 选择 / 确认片段，已有片段时清除 |
-| L | 开启 / 关闭已选片段循环 |
-| B | 展开 / 收起记录 |
-| O | 打开设置 |
-| Enter / Shift + Enter | 保存标注 / 文字换行 |
-| Esc | 取消或退出当前操作，有未保存内容时会提示确认 |
-| F11 | 全屏切换 |
+| 播放或暂停 | 单击画面或按空格 |
+| 上一帧 / 下一帧 | 滚轮向上 / 向下 |
+| 定位 / 调速 | 左右 / 上下拖动画面 |
+| 选择片段 / 循环 | R / L |
+| 标注 / 展开记录 | N / B |
+| 保存文字 / 换行 | Enter / Shift + Enter |
+| 设置 / 全屏 | O / F11 |
+| 快捷轮盘 | 按住右键，移向目标后松开 |
 
-画面手势适用于观看状态；输入文字时保留正常的文字编辑操作。绘图中可用 Ctrl + Z 撤销，Delete 删除选中对象。
+## 更新、备份与限制
 
-**右键轮盘**：在画面上按住右键，移向选项后松开执行；也可直接向对应方向拖动后松开。回到中心松开或按 Esc 取消。
+采用手动覆盖升级。升级前导出重要标注，从托盘退出程序，备份 `%LOCALAPPDATA%\Framilo`、自选标注目录、原片和旧安装包。标注导出包不含视频，可能带有文件路径，分享前请检查。需要回退时请先读[发行说明](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0)。
 
-观看时，轮盘提供标注、记录、片段选择和循环；圈画时切换为工具类型、颜色、撤销和橡皮。标注完成后，可在画面上短按右键保存退出；输入框内保留系统右键菜单。
+无代理的 4K HEVC 视频首次大幅拖动时可能短暂停顿，远跳可能需要等待准确帧。个别中文输入法的候选框可能短时残留。官网仅演示内置静音片段，网页中的操作在刷新后清空。
 
-## 性能与限制
+## 从源码运行
 
-解码器、电脑配置和画质都会影响流畅度，高画质下无法保证完全流畅。建议优先选择 **1080p 或 2K（1440p）**。较大或较长的视频需要更多准备时间，更高分辨率、帧率或码率也可能增加卡顿。
+<details>
+<summary>在 Windows x64 上装配独立版或 Eagle 插件</summary>
 
-**个人体验参考**：开发者在配备 RTX 3060 的电脑上使用硬件解码，原视频为 2K、插件画质设为 2K／1440p、时长在 10 分钟以内时，播放通常较流畅。这不是最低配置或通用性能保证；10 分钟不是支持时长上限，也不代表启动、代理准备或逐帧拖动的耗时保证。
+源码包含两个应用和共用播放器。使用单独的测试账号与源码目录，保留文件原始换行。运行应用会建立本地偏好和联动登记。准备 Node.js 22.12 或更高版本、npm 和 Windows .NET Framework 4 的 64 位 C# 编译器。
 
-代理文件可能占用较多磁盘空间，尤其是高分辨率或较长的视频。预计本窗口临时媒体累计超过 **1 GB** 时，会询问是否继续生成；选择不继续时仍可播放原片。
+```powershell
+cd apps/standalone
+npm ci --no-audit --no-fund
+node node_modules/electron/install.js
+cd ../..
+node scripts/build-task-host.cjs
+node scripts/assemble-standalone.cjs
+```
 
-已知问题：Windows 中文输入法候选框偶尔残留，尚未修复。
+从[同次发行](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0)下载 `Framilo-ffmpeg-9.0.2-win-x64.zip`，按 `scripts/installer/media.json` 的 `archiveSha256` 核验并解压。然后执行
 
-## 你的数据
+```powershell
+node scripts/prepare-standalone-tools.cjs "解压目录绝对路径"
+.\apps\standalone\Framilo.cmd
+```
 
-原视频保持不变。主动保存、编辑或删除文字标注会更新 Eagle 对应素材。
+装配会编译写锁恢复工具并记录摘要。媒体工具源码和构建说明见 `Framilo-ffmpeg-9.0.2-src.zip`，按 `sourceSha256` 核验。自行重编可能改变构建标识，装配只接受核验过的工具。随附 FilmCraft 原生桥，相关源码见 `native/filmcraft`。重编需要另备上游源码、锁定依赖、离线缓存、Q 盘映射和 Rust 1.95.0 Windows GNU 工具链。原构建脚本会修改上游工作副本，请勿直接在日用环境执行。
 
-- **圈画与画面文字**：保存在插件目录的 `annotation-data/`，不随 Eagle 素材库同步或迁移，暂无内置导入／导出功能。
-- **偏好设置**：保存在插件目录的 `memory-settings.json`。
-- **临时媒体**：位于插件目录的 `cache/`，正常关闭时清理本窗口生成的内容，重新打开时再准备。异常退出后的残留需后续确认安全后再清理。
+如需同时装配 Eagle 插件，在独立副本中将最后的装配命令换为 `node scripts/assemble-apps.cjs`。插件目录为 `apps/eagle-plugin`。请勿覆盖已注册的插件或手动打包目录。以上步骤生成运行目录，安装器另行构建。
 
-卸载正式安装版会随安装目录删除圈画和偏好，请提前备份；不能只备份程序或只备份 Eagle 素材库。主动删除某帧最后一条文字标注时，也会清除该帧圈画。完整保存、清理与备份规则见[数据说明](docs/releases/framilo-package-readme.md#数据说明)。
+</details>
 
-## 开发与许可
+## 反馈与许可
 
-开发入口见[项目地图](docs/project-profile.md)，版本变化见[更新记录](CHANGELOG.md)。
+在 [GitHub Issues](https://github.com/kekedouou/Framilo/issues) 反馈时，请附上版本、系统、视频编码和复现步骤。请勿公开私人路径、标注包或未获授权的作品。
 
-部分底层媒体读取与解码功能使用了经修改的 **FilmCraft** 代码，相关版权、许可证和第三方来源清单随安装包提供，详见[原生组件说明](native/filmcraft/README.md)。FFmpeg 由 Eagle 依赖模块提供，未内置于 Framilo 安装包。
+首版应用可免费用于个人和商业工作。自有源码公开供查阅，暂未采用开源许可证，未另行授予再利用或再发行许可。第三方组件适用[各自许可](https://github.com/kekedouou/Framilo/blob/standalone-v1.0.0/THIRD-PARTY.txt)。
 
-项目整体尚未指定开源许可证，第三方组件保留各自许可证。
-
-问题与建议欢迎提交至 [GitHub Issues](https://github.com/kekedouou/Framilo/issues)。
+动图与截图使用 [Wing It!](https://studio.blender.org/projects/wing-it/pages/licensing/) © Blender Foundation 的节选。片段经静音、缩放、转码，在 Framilo 中添加标注后录制。影片素材遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。

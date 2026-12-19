@@ -1,0 +1,30 @@
+Framilo for Windows x64
+Third-party components
+
+These notices do not change the terms of the listed components. Framilo's
+terms for its own code do not limit rights granted by third-party licenses.
+
+Electron
+https://github.com/electron/electron
+The version file at the installation root identifies the Electron runtime.
+See LICENSE and LICENSES.chromium.html at the installation root for Electron
+and its bundled components. Framilo applies its Windows icon and version info.
+
+FFmpeg and ffprobe
+Framilo Windows x64 media tools 9.0.2, GPL version 3 or later
+FFmpeg upstream revision 946fcce07b6dcd0331c8cc609192aeff5e1924f8
+https://github.com/FFmpeg/FFmpeg/tree/946fcce07b6dcd0331c8cc609192aeff5e1924f8
+See resources/app/bin/FFmpeg-LICENSE and FFmpeg-README.txt for licenses,
+component revisions and build changes, including the MinGW libvpl adjustment.
+The corresponding source with build scripts is supplied beside the installer.
+Framilo-ffmpeg-9.0.2-src.zip
+SHA-256 ca6cf354d9fcf2a9692e1c890015de6a99b9b1630ccf7a0e12661c3d3e10fc89
+
+FilmCraft media bridge
+https://github.com/storytold/filmcraft/tree/176e6a9c585fd29e4b18d691663fe88a936c5b37
+Based on FilmCraft 0.13.0, MIT OR Apache-2.0, with Framilo bridge and
+media handling modifications. See resources/app/runtime/bin for the
+FilmCraft licenses, NOTICE, build metadata and filmcraft-third-party.txt.
+The latter includes the license texts, exact package versions and source
+locations for dependencies including unmodified Symphonia MPL-2.0 crates.
+The same notices are in packages/player-core/bin in the source tree.

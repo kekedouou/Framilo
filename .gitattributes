@@ -1,5 +1,8 @@
 # Native runtime provenance is byte-addressed; preserve build and license hashes.
-/plugin/bin/** -text
+/packages/player-core/bin/** -text
+/packages/player-core/native/task-host.cs -text
 /native/filmcraft/bridge.rs -text
 /native/filmcraft/patch-upstream.cjs -text
 /native/filmcraft/licenses/** -text
+/scripts/footprint/build-media.sh text eol=lf
+/apps/*.cmd text eol=crlf

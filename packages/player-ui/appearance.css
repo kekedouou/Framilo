@@ -1,0 +1,304 @@
+body[data-glass=light] :is(.fm-shared-dock.shell-dock,.memory-settings.shell-settings,.shell-settings-level){
+background:rgba(64,64,68,.34);backdrop-filter:brightness(1.06) saturate(1.08) blur(7px);
+border-color:rgba(209,218,228,.12)}
+body[data-glass=light] .shell-setting-choice:not(:hover):not(:focus-visible):not([aria-expanded=true]){background:transparent}
+body[data-glass=light] .shell-setting-choice{color:#e7edf2;text-shadow:0 1px 2px #13151869}
+body[data-glass=light] .shell-settings-footer #memoryApply{
+  background:rgba(222,228,233,.14);color:#f2f3f4;border:1px solid var(--apply-edge);
+  text-shadow:0 1px 2px rgba(22,24,28,.45)}
+body[data-glass=light] .shell-settings-footer #memoryApply:hover:enabled{background:rgba(226,231,236,.21)}
+body[data-glass=light] .shell-settings-footer #memoryApply:active:enabled{background:rgba(208,215,222,.10)}
+body[data-glass=light] .shell-settings-footer #memoryApply:focus-visible{outline:1px solid var(--apply-focus);outline-offset:2px}
+body[data-glass=light]{--apply-edge:rgba(219,228,235,.12);--apply-focus:#e1e9ef99;--control-edge:var(--apply-edge);--control-focus:var(--apply-focus)}
+body[data-glass=light] .shell-setting-row :is(input[type=checkbox],#drawingFadeSeconds){
+  box-sizing:border-box;border-radius:0;border:1px solid var(--control-edge);
+  background:rgba(222,228,233,.14);color:#f5f6f7;box-shadow:none}
+body[data-glass=light] .shell-setting-row input[type=checkbox]{
+  appearance:none;display:grid;place-content:center;flex:none;width:16px;height:16px;padding:0;cursor:pointer}
+body[data-glass=light] .shell-setting-row input[type=checkbox]:checked{background:rgba(222,228,233,.24)}
+body[data-glass=light] .shell-setting-row input[type=checkbox]:checked::after{
+  content:"";width:4px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+body[data-glass=light] .shell-setting-row #drawingFadeSeconds{text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #19191a70}
+body[data-glass=light] .shell-setting-row :is(input[type=checkbox],#drawingFadeSeconds):hover:enabled,
+body[data-glass=light] .shell-setting-row #drawingFadeSeconds[data-scrubbing=true]{background:rgba(222,228,233,.23)}
+body[data-glass=light] .shell-setting-row :is(input[type=checkbox],#drawingFadeSeconds):focus-visible{outline:1px solid var(--control-focus);outline-offset:2px}
+body[data-glass=light] .shell-setting-row :is(input[type=checkbox],#drawingFadeSeconds):disabled{opacity:.5}
+@media(forced-colors:active){body[data-glass=light] .shell-setting-row input[type=checkbox]{appearance:auto}body[data-glass=light] .shell-setting-row input[type=checkbox]::after{display:none}}
+/* The standalone rail is mounted outside the player workspace. */
+.framilo-standalone .fm-shell-controls{--rail-width:50px;--rail-material:rgba(23,25,28,.58)}
+/* Match the player's transport popovers to the rail, including its material over video. */
+body[data-glass=dark] :is(.fm-shell-controls .fm-shared-dock,.fm-corner .fm-adjust){
+ background:rgba(23,25,28,.66);backdrop-filter:blur(6px);border:1px solid #e0eaff12;
+}
+body[data-glass=dark][data-framilo-view=home] .fm-shell-controls .fm-shared-dock{background:#24272bcc}
+body[data-glass=light] .framilo-management,body[data-glass=light] .fm-shell-controls{color-scheme:light}
+.shell-appearance{display:flex;align-items:center;gap:3px;padding:8px 9px;min-height:38px;box-sizing:border-box}
+.shell-appearance>span{margin-right:auto}
+.shell-appearance button{font:inherit;color:inherit;border:1px solid #aebac62b;background:#8da2b110;padding:5px 8px;cursor:pointer;border-radius:0}
+body[data-glass=dark] .shell-appearance button{background:#8da2b110}
+body[data-glass=dark] .shell-appearance button[aria-pressed=true]{background:#8daec24a}
+.fm-gallery:has(.fm-video-list){transition:margin-right 220ms ease}
+.framilo-management[data-player=true] .fm-records{border-left-color:transparent}
+body[data-glass=light]{--paper:#f8f9fa;--paper-alt:#f1f3f5;--ink:#27333e;--muted-ink:#52616e;--fm-home-color:var(--paper);--glass:transparent;--glass-filter:blur(10px);--glass-edge:rgba(113,127,140,.19);--apply-edge:rgba(62,82,98,.16);--apply-focus:#426a85;--control-highlight:rgba(99,143,176,.19)}
+body[data-glass=light] :is(.fm-shared-dock.shell-dock,.fm-corner .fm-adjust,.memory-settings.shell-settings,.shell-settings-level){background:var(--glass);backdrop-filter:var(--glass-filter)}
+/* Keep dark labels legible even when the library cover underneath is black. */
+body[data-glass=light][data-framilo-view=home] :is(.shell-settings,.shell-settings-level){
+ background-color:rgb(249 250 251 / 74%);
+}
+body[data-glass=dark][data-framilo-view=home] :is(.fm-scope,.fm-list-head) button{
+ border-radius:0;
+}
+body[data-glass=dark][data-framilo-view=home] :is(.fm-scope,.fm-list-head) button:is(:hover:enabled,:focus-visible){
+ background:#354a59;color:#d9eaf5;
+}
+body[data-glass=dark][data-framilo-view=home] #motionote-button-hint{
+ background:#314451;border:1px solid #506878;border-radius:0;color:#e1eff8;text-shadow:none;
+}
+body[data-glass=light][data-framilo-view=home] .fm-shell-controls .fm-shared-dock{background:transparent;border:1px solid var(--glass-edge);border-radius:0;box-shadow:0 2px 12px #2237470c;backdrop-filter:none}
+body[data-glass=light][data-framilo-view=home] .fm-shell-controls .fm-shared-dock .shell-icon{background:transparent;border-color:transparent;box-shadow:none}
+body[data-glass=light][data-framilo-view=home]{--home-hover:#dfebf2;--home-selected:#d3e4ef}
+body[data-glass=light][data-framilo-view=home] .fm-shell-controls .fm-shared-dock .shell-icon:is(:hover:enabled,:focus-visible){background:var(--home-hover)}
+body[data-glass=light][data-framilo-view=home] .fm-shell-controls .fm-shared-dock .shell-icon[aria-expanded=true]{background:var(--home-selected)}
+body[data-glass=light][data-framilo-view=home] :is(.fm-scope button,.fm-list-head button,.fm-shared-dock .shell-icon){border-radius:0}
+body[data-glass=light][data-framilo-view=home] :is(.fm-scope,.fm-list-head) button:is(:hover:enabled,:focus-visible){background:var(--home-hover);color:var(--ink)}
+body[data-glass=light][data-framilo-view=home] #motionote-button-hint{background:#e5f0f7;border:1px solid #c8dce8;border-radius:0;color:var(--ink);text-shadow:none;backdrop-filter:none}
+body[data-glass=light] .framilo-management:not([data-player=true]),body[data-glass=light] .fm-records,body[data-glass=light] .fm-list-head,body[data-glass=light] .fm-opening,body[data-glass=light] .shell-unsupported{background:var(--paper);color:var(--ink)}
+body[data-glass=light] .fm-records{background:var(--paper-alt);border-left-color:#d4dbe0}
+body[data-glass=light] .fm-list-head{border-bottom-color:#ccd3d9}
+body[data-glass=light] .fm-list-row{border-bottom-color:#dce1e5}
+body[data-glass=light] .framilo-management :is(.fm-card,.fm-list-row,.fm-note-title,.fm-record-label,.fm-record,.fm-records-head,.fm-icon,.fm-empty,.fm-empty button,.fm-record-empty,.fm-source-notice,.fm-exchange,.fm-exchange-help,.fm-exchange-video,.fm-missing button){color:var(--ink)}
+body[data-glass=light] .framilo-management :is(.fm-card,.fm-record:not(.fm-record-hit),.fm-list-row):is(:hover,[aria-pressed=true]),body[data-glass=light] .fm-record-item:has(.fm-record-hit:is(:hover,:focus-visible,[aria-pressed=true])) .fm-record-label,body[data-glass=light] .fm-card:is(:hover,[aria-pressed=true])>span{background:#dce8ef;color:#253c4c}
+body[data-glass=light] .fm-exchange-actions button{color:#344651;border-color:#cdd7df;background:#fafbfc}
+body[data-glass=light] .fm-exchange-actions button:is(:hover:enabled,:focus-visible){color:#344651;background:#dfebf2;border-radius:0}
+body[data-glass=light] .fm-shell-controls .fm-standalone-header{background:var(--paper);color:var(--ink)}
+body[data-glass=light] .fm-shell-controls .fm-standalone-header :is(button,.fm-nav){color:var(--ink)}
+body[data-glass=light] .fm-title-logo path:first-child{fill:#344753}
+body[data-glass=light] :is(.fm-sidebar,.shell-editor,.comment-editor,.drawing-popover,.timeline-marker-chooser,.shell-setting-tooltip,.shell-button-tooltip,.shell-load-decision,.fm-dialog,.fm-duplicate,.fm-notice,.shell-delete-confirm,.native-proxy-state,.loop-help,.drawing-message,.drawing-exit>div,.shell-alerts p,.fm-record-actions,.context-wheel-panel),
+body[data-glass=light] .workspace[data-graphite]>.drawing-panel{
+ background:var(--glass);backdrop-filter:var(--glass-filter);border:1px solid var(--glass-edge);border-radius:0;color:var(--ink);box-shadow:0 2px 12px #2237470c}
+body[data-glass=light] :is(.fm-dialog,.fm-duplicate,.drawing-exit>div,.shell-load-decision,.shell-delete-confirm,.timeline-marker-chooser) button,
+body[data-glass=light] .shell-appearance button{background:rgba(222,228,233,.14);border:1px solid var(--apply-edge);color:inherit;border-radius:0}
+body[data-glass=light] .shell-appearance button[aria-pressed=true]{background:rgba(222,228,233,.29)}
+body[data-glass=light] .context-wheel-wedge{background:var(--glass);backdrop-filter:var(--glass-filter)}
+body[data-glass=light] .context-wheel-wedge[data-active=true]{background:#91aebe70}
+body[data-glass=light] .context-wheel-center{background:var(--glass)!important;backdrop-filter:var(--glass-filter)}
+body[data-glass=light] :is(.fm-duplicate,.fm-dialog)::backdrop{background:transparent}
+body[data-glass=light] .shell-load-decision strong,body[data-glass=light] .shell-unsupported h1{color:inherit}
+body[data-glass=light] .shell-unsupported button{color:var(--ink)}
+body[data-glass=light][data-framilo-view=home] :is(.fm-shared-dock .shell-icon,.fm-sidebar .fm-icon,.shell-settings,.shell-settings-level,.shell-setting-choice,.shell-setting-row,.shell-settings-footer #memoryApply,.shell-setting-row input,.fm-dialog,.fm-duplicate,.fm-duplicate dt,.context-wheel-item,.fm-notice,.shell-setting-tooltip,.fm-duplicate button),
+body[data-glass=light][data-framilo-view=home] .shell-setting-choice:hover:enabled{color:#182733;text-shadow:none}
+body[data-glass=light][data-framilo-view=home] .shell-settings-level #drawingFadeSeconds{color:#182733;text-shadow:none}
+body[data-glass=light] :is(.fm-duplicate,.fm-remove-video){background:var(--glass);box-shadow:0 5px 22px #19253018}
+body[data-glass=light] :is(.fm-shared-dock .shell-icon,.fm-sidebar .fm-icon,.shell-settings,.shell-settings-level,.shell-setting-choice,.shell-setting-row,.fm-duplicate dt,.shell-load-decision p,.shell-editor-heading,.shell-editor-help,.shell-editor textarea,.drawing-panel .drawing-tools button,.context-wheel-item,.context-wheel-center,.context-wheel-panel,.drawing-popover label){color:var(--ink);text-shadow:none}
+body[data-glass=light] .workspace[data-graphite]>.drawing-panel .drawing-popover{background:var(--glass);backdrop-filter:var(--glass-filter);color:var(--ink)}
+body[data-glass=light] .shell-settings-footer #memoryApply,
+body[data-glass=light] .shell-setting-row :is(input[type=checkbox],#drawingFadeSeconds),
+body[data-glass=light] :is(.fm-dialog,.fm-duplicate,.shell-load-decision,.shell-delete-confirm,.drawing-exit>div) button{
+  color:var(--ink);text-shadow:none;background:transparent;border-color:var(--apply-edge)}
+body[data-glass=light] :is(.fm-dialog,.fm-duplicate,.shell-load-decision,.shell-delete-confirm,.drawing-exit>div) button:hover:enabled,
+body[data-glass=light] .shell-settings-footer #memoryApply:hover:enabled{background:#edf4f9cc}
+body[data-glass=light] :is(.shell-settings,.shell-settings-level)[class] .shell-setting-choice:is(:hover:enabled,[aria-expanded=true],[aria-pressed=true]){color:var(--selected-ink,#17445f)}
+body[data-glass=light] .shell-appearance button[aria-pressed=true],body[data-glass=light] .shell-setting-row input[type=checkbox]:checked{background:#accadd6b;color:#203e52}
+body[data-glass=light] .drawing-exit{background:transparent}
+.fm-records:has(.fm-record-list>.fm-source-notice){--action-edge:#444c55;--action-fill:#24282d;--action-hover:#303840;--action-focus:#8eb4cf}
+body[data-glass=light] .fm-records:has(.fm-record-list>.fm-source-notice){--action-edge:#cfd6dc;--action-fill:#fbfcfd;--action-hover:#e4edf2;--action-focus:#376b88}
+.fm-records:has(.fm-record-list>.fm-source-notice) .fm-records-head{padding-inline-start:27px}
+.fm-record-list:has(>.fm-source-notice){display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:2px 12px 16px 16px}
+.fm-record-list:has(>.fm-source-notice) .fm-source-notice{margin:0;padding:0 11px 3px;line-height:1.5}
+.fm-record-list:has(>.fm-source-notice) .fm-source-results:empty{display:none}
+.fm-record-list:has(>.fm-source-notice) .fm-source-results:not(:empty){display:grid;gap:6px;padding-block:5px}
+.framilo-management .fm-record-list:has(>.fm-source-notice) button.fm-record{
+ display:block;box-sizing:border-box;flex:none;width:100%;min-height:35px;margin:0;padding:7px 10px;
+ border:1px solid var(--action-edge);background:var(--action-fill);text-align:left;font:inherit;line-height:1.4;cursor:pointer}
+.framilo-management .fm-record-list:has(>.fm-source-notice) button.fm-record:hover:enabled{background:var(--action-hover)}
+.framilo-management .fm-record-list:has(>.fm-source-notice) button.fm-record:focus-visible{outline:2px solid var(--action-focus);outline-offset:1px}
+@media(prefers-reduced-motion:reduce){.fm-gallery:has(.fm-video-list){transition:none}}
+
+/* Frost changes detail, not exposure. Type stays cool white across video frames. */
+body[data-glass=light] :is(.shell-settings,.shell-settings-level,.fm-sidebar,.shell-editor,.comment-editor,
+ .drawing-panel,.drawing-popover,.timeline-marker-chooser,.shell-setting-tooltip,.shell-button-tooltip,
+ .shell-load-decision,.fm-dialog,.fm-duplicate,.fm-notice,.shell-delete-confirm,.native-proxy-state,
+ .loop-help,.drawing-message,.drawing-exit>div,.shell-alerts p,.fm-record-actions,.context-wheel,
+ .screen-gesture-ring),
+body[data-glass=light][data-framilo-view=player] :is(.fm-shared-dock,.fm-adjust){
+ --ink:#f2f5f7;--selected-ink:var(--ink);--type-shadow:0 1px 3px rgb(20 30 40 / 48%);
+ color:var(--ink)!important;text-shadow:var(--type-shadow);
+ & :is(button,input,label,textarea,select,summary,span,strong,small,p,h2,h3,dt,dd,legend,header,footer){
+   color:var(--ink)!important;text-shadow:var(--type-shadow)!important;
+ }
+}
+/* Keep small readouts and proxy silhouettes legible on bright frames without tinting the panel. */
+body[data-glass=light][data-framilo-view=player] .fm-adjust{
+ --type-shadow:0 1px 2px rgb(12 22 30 / 85%),0 0 5px rgb(12 22 30 / 55%);
+}
+body[data-glass=light][data-framilo-view=player] .fm-adjust button[aria-pressed=true]{background:rgba(62,88,106,.48)}
+body[data-glass=light][data-framilo-view=player] .fm-proxy-mark{filter:drop-shadow(0 1px 2px rgb(12 22 30 / 62%))}
+/* The surrounding surface controls the ink, independently of the video frame. */
+body[data-glass=light][data-framilo-view=home] :is(.shell-settings,.shell-settings-level,.fm-sidebar,
+ .fm-dialog,.fm-duplicate,.fm-notice,.context-wheel,.shell-button-tooltip,.shell-setting-tooltip,
+ .shell-alerts p,.fm-record-actions){--ink:#222a31;--type-shadow:none}
+/* Confirmation sits over the video thumbnail rather than the white records list. */
+body[data-glass=light] .fm-records .shell-delete-confirm{--ink:#f2f5f7}
+body[data-glass=light] .shell-settings-level #cacheClearOther:disabled{
+ opacity:1;background:rgba(138,153,165,.10);border:1px solid rgba(122,139,152,.16);
+}
+body[data-glass=light][data-framilo-view=home] .shell-settings-level #cacheClearOther:disabled{color:#6e7980!important}
+body[data-glass=light][data-framilo-view=player] .shell-settings-level #cacheClearOther:disabled{color:#d6dde1!important}
+body[data-glass=light][data-framilo-view=player] :is(.shell-settings,.shell-settings-level,.context-wheel,.shell-delete-confirm){--type-shadow:0 1.5px 3px rgba(22,29,34,.72)}
+
+body[data-glass=light] :is(.shell-settings,.shell-settings-level) :is(button,label,span,input){
+ transition:color 160ms ease,background-color 120ms ease;
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-glass=light] :is(.shell-settings,.shell-settings-level) :is(button,label,span,input){transition:none}
+}
+body[data-glass=light] .fm-source-unavailable{color:#526674}
+body[data-glass] .shell-setting-row input[type=checkbox]{
+ appearance:none;box-sizing:border-box;display:grid;place-content:center;flex:none;
+ width:16px;height:16px;padding:0;border-radius:0;cursor:pointer;
+}
+body[data-glass] .shell-setting-row input[type=checkbox]:checked::after{
+ content:"";width:4px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;
+ transform:translateY(-1px) rotate(45deg);
+}
+body[data-glass=dark] .shell-setting-row input[type=checkbox]{
+ background:#ffffff0c;border:1px solid #a9bbca50;color:#17212a;
+}
+body[data-glass=dark] .shell-setting-row input[type=checkbox]:checked{background:#9ab8cc}
+body[data-glass=dark] .shell-setting-row input[type=checkbox]:focus-visible{outline:1px solid #a8c7df;outline-offset:2px}
+body[data-glass=light] .shell-settings-level .shell-setting-row input[type=checkbox]:checked{background:rgb(80 116 139 / 66%)!important}
+body[data-glass=light] .shell-setting-row input[type=checkbox]:checked::after{color:white}
+body[data-glass=light] .shell-appearance button[aria-pressed=true]{background:rgb(111 155 182 / 27%)}
+body[data-glass=light] .shell-setting-row input[type=checkbox],body[data-glass=light] #drawingFadeSeconds{border-color:var(--apply-edge)}
+@media(forced-colors:active){
+ body[data-glass] .shell-settings-level .shell-setting-row input[type=checkbox]{forced-color-adjust:none;background:Canvas;border-color:ButtonText}
+ body[data-glass] .shell-settings-level .shell-setting-row input[type=checkbox]:checked{background:Highlight!important}
+ body[data-glass] .shell-settings-level .shell-setting-row input[type=checkbox]:checked::after{display:block;color:HighlightText}
+ body[data-glass] .shell-settings-level .shell-setting-row input[type=checkbox]:focus-visible{outline-color:Highlight}
+}
+body[data-glass=light] .workspace[data-graphite] .drawing-tools button:not([aria-pressed=true]):not(:hover),
+body[data-glass=light] .shell-editor :is(textarea,select){background-color:transparent}
+body[data-glass=light][data-framilo-view=player] .shell-editor textarea::placeholder{
+ color:inherit;opacity:1;text-shadow:inherit;
+}
+/* Keep the full input hit area while only the three-pixel rail is painted. */
+#drawingProperties input[type=range]{
+ --track:#71839080;--fill:#9cb4c6;--thumb:#c6d5df;
+ appearance:none;box-sizing:border-box;height:24px;overflow:hidden;
+ padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;
+}
+body[data-glass=light] .fm-adjust input[type=range],
+body[data-glass=light] #drawingProperties input[type=range]{
+ --track:rgba(61,77,90,.44);--fill:#b9cad7;--thumb:#eef4f8;
+}
+#drawingProperties input[type=range]::-webkit-slider-runnable-track{
+ height:3px;border:0;border-radius:0;background:var(--track);
+}
+#drawingProperties input[type=range]::-webkit-slider-thumb{
+ appearance:none;width:8px;height:15px;margin-top:-6px;
+ border:0;border-radius:0;background:var(--thumb);
+ /* Clip the thumb's leftward shadow to the rail for a live filled segment. */
+ box-shadow:-149px 0 0 145px var(--fill);
+ clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 9px,-145px 9px,-145px 6px,0 6px);
+}
+#drawingProperties input[type=range]:focus-visible{outline:1px solid var(--thumb);outline-offset:2px}
+@media(forced-colors:active){
+ body[data-glass] .fm-adjust input[type=range],
+ body[data-glass] #drawingProperties input[type=range]{forced-color-adjust:none;--track:GrayText;--fill:Highlight;--thumb:ButtonText}
+}
+/* The settings stack previously set a border color on boxes without a border. */
+body[data-glass=light] :is(.shell-settings,.shell-settings-level),
+body[data-glass=light][data-framilo-view=player] :is(.fm-shared-dock,.fm-adjust){
+ border:1px solid rgb(209 218 228 / 12%);box-shadow:0 1px 4px rgb(26 39 50 / 7%);
+}
+body[data-glass=light] :is(.shell-setting-tooltip,.shell-button-tooltip,.shell-delete-confirm,.native-proxy-state,.loop-help,.drawing-message,.fm-record-actions){border:1px solid rgb(211 221 229 / 14%)}
+body[data-glass=dark] :is(.shell-delete-confirm,.native-proxy-state,.drawing-message,.fm-record-actions){border:1px solid #ffffff12}
+body[data-glass] .fm-record-delete>.shell-delete-confirm,
+body[data-glass] .shell-editor>.shell-delete-confirm,
+body[data-glass] .shell-editor>.drawing-exit>div{border:0;box-shadow:none;background:transparent;backdrop-filter:none}
+/* Filter each ring once, clipped to its visible sectors so the gaps reveal the scene. */
+/* Scale the wheel as a unit. Fade the glass where it samples the backdrop;
+   applying opacity to its parent would isolate the video from the blur. */
+body.framilo-standalone :is(#managementWheel,#contextWheel):is([data-open=true],[data-closing=true]){
+ --wheel-duration:110ms;--wheel-alpha:1;
+ opacity:1;animation:none;transform:translate(-50%,-50%) scale(1);
+ transition:transform var(--wheel-duration) ease;
+ & :is(.context-wheel-item,.context-wheel-wedge,.context-wheel-center,.context-wheel-panel),
+ & :is(.context-wheel-ring,.context-wheel-branch)::before{
+   animation:none;opacity:var(--wheel-alpha);transition:opacity var(--wheel-duration) ease,background-color 100ms ease;
+ }
+}
+body.framilo-standalone :is(#managementWheel,#contextWheel)[hidden][data-closing=true]{
+ --wheel-alpha:0;transform:translate(-50%,-50%) scale(.94);pointer-events:none;
+}
+@starting-style{
+ body.framilo-standalone :is(#managementWheel,#contextWheel)[data-open=true]{
+   transform:translate(-50%,-50%) scale(.94);
+   & :is(.context-wheel-item,.context-wheel-wedge,.context-wheel-center,.context-wheel-panel),
+   & :is(.context-wheel-ring,.context-wheel-branch)::before{opacity:0}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ body.framilo-standalone :is(#managementWheel,#contextWheel):is([data-open=true],[data-closing=true]){--wheel-duration:0ms}
+}
+body[data-glass] :is(#contextWheel,#managementWheel) :is(.context-wheel-ring,.context-wheel-branch)::before{
+ content:"";position:absolute;inset:0;clip-path:var(--wheel-sectors);
+ background:var(--wheel-material,transparent);backdrop-filter:var(--wheel-blur,blur(15px));pointer-events:none;
+}
+body[data-glass=light] .context-wheel-wedge:not([data-active=true]),body[data-glass=light] .screen-gesture-ring span{background:transparent}
+body[data-glass=light] .context-wheel-wedge{backdrop-filter:none}
+body[data-glass=dark] :is(#contextWheel,#managementWheel){
+ --wheel-material:var(--rail-material,rgba(23,25,28,.58));
+ --wheel-blur:blur(6px);
+ & .context-wheel-wedge{background:transparent;backdrop-filter:none}
+ & .context-wheel-wedge[data-active=true]{background:rgba(110,140,164,.18)}
+ & .context-wheel-branch .context-wheel-wedge[data-active=true]{background:rgba(61,75,86,.68)}
+ & .context-wheel-center{background:var(--wheel-material)!important;backdrop-filter:var(--wheel-blur);border:0!important;box-shadow:none}
+ & .context-wheel-panel{background:var(--wheel-material);backdrop-filter:blur(6px);border:0;box-shadow:none}
+ & .wheel-outline{display:none}
+ & .context-wheel-item:focus-visible{outline:none}
+ & .context-wheel-item:focus-visible .context-wheel-label{text-decoration:underline;text-underline-offset:3px}
+}
+.wheel-outline{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;fill:none;stroke:rgb(207 219 229 / 18%);stroke-width:1px}
+
+
+/* The hit target spans a separate image and caption. Paint feedback on the caption. */
+body[data-glass] .framilo-management .fm-record-item button.fm-record-hit:is(:enabled,:disabled){
+ background:transparent;border-radius:0;
+}
+body[data-glass=dark] .fm-record-item:has(.fm-record-hit:focus-visible) .fm-record-label{
+ background:var(--control-highlight);color:#c5e0f1;
+}
+body[data-glass=light] .fm-shared-header .shell-title{color:var(--ink)}
+body[data-glass=light] .fm-shared-header .shell-windows .shell-icon:hover:enabled{background:#dfebf2}
+body[data-glass=light] .fm-records-head .fm-icon:is(:hover:enabled,:focus-visible),
+body[data-glass=light] .shell-unsupported button:is(:hover:enabled,:focus-visible){
+ background:#dfebf2;color:var(--ink);border-radius:0;
+}
+body[data-glass] .context-wheel .context-wheel-item:is(:enabled,:disabled),
+body[data-glass] :is(.shell-editor,.drawing-exit>div,.fm-duplicate) button{border-radius:0}
+body[data-glass=light] .fm-records-head button.fm-icon:is(:hover:enabled,:focus-visible){color:var(--ink)}
+body[data-glass=light] .fm-exchange-actions{--primary-rest:#d6e6f0;--primary-over:#c2dbea;--primary-down:#b0cfe2;--primary-edge:#9bb9cb}
+body[data-glass=dark] .fm-exchange-actions{--primary-rest:#2a3b47;--primary-over:#384e5e;--primary-down:#405d70;--primary-edge:#536e80}
+body[data-glass] .fm-exchange-actions button.fm-exchange-primary{
+ background:var(--primary-rest);border-color:var(--primary-edge);
+}
+body[data-glass] .fm-exchange-actions button.fm-exchange-primary:is(:hover:enabled,:focus-visible){background:var(--primary-over)}
+body[data-glass] .fm-exchange-actions button.fm-exchange-primary:active:enabled{background:var(--primary-down)}
+body[data-glass=dark] dialog:is(.fm-dialog,.fm-duplicate){
+ background:rgba(29,33,39,.74);backdrop-filter:blur(10px);border:1px solid #a4b4c324;
+ color:#e3e9ee;box-shadow:0 8px 24px #0003;
+}
+body[data-glass=dark] dialog:is(.fm-dialog,.fm-duplicate)::backdrop{background:rgba(8,11,15,.32)}
+body[data-glass=light][data-framilo-view=player] #loopHelp{--ink:#f0ce82;background:rgba(31,29,23,.9)}
+body[data-glass=light][data-framilo-view=player] :is(.shell-load-decision,.shell-settings-footer) button:is(:hover:enabled,:focus-visible),
+body[data-glass=light][data-framilo-view=player] :is(.shell-delete-confirm,.drawing-exit) button:hover:enabled,
+body[data-glass=light][data-framilo-view=player] [data-keyboard-choice=true] button:focus{
+ background:rgba(62,88,106,.53);
+}
+@media(prefers-reduced-motion:no-preference){
+ body[data-theme-fade],body[data-theme-fade] :where(.framilo-management,.fm-records,.fm-list-head,.fm-list-row,.fm-gallery,.fm-record-label,.fm-shared-header,.fm-shared-dock,.fm-adjust,.fm-sidebar,.shell-settings,.shell-settings-level,.shell-editor,.drawing-panel,.drawing-popover,.shell-delete-confirm,.shell-load-decision,.fm-dialog,.fm-duplicate,.shell-button-tooltip,.shell-setting-tooltip,.fm-opening,.shell-unsupported,.timeline-marker-chooser,.fm-notice,.loop-help,.shell-title,button,input,label,textarea,span,p,strong,svg path){
+   transition-property:background-color,color,border-color,fill,stroke,box-shadow,text-shadow;
+   transition-duration:180ms;transition-timing-function:ease-in-out;
+ }
+}

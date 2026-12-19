@@ -2,7 +2,7 @@
 // The two integration patches retain FilmCraft's demux/decoder/frame selection behavior.
 // Runtime never reads this developer-only file or upstream source checkout.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const root=path.resolve(__dirname,'../../verification-runs/e44');
+const root=path.resolve(__dirname,'build-inputs');
 const upstream=process.argv[2]||path.join(root,'filmcraft-source/filmcraft-176e6a9c585fd29e4b18d691663fe88a936c5b37');
 const backupDir=path.join(root,'filmcraft-test');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -78,4 +78,4 @@ pub fn e52_actual_pts() -> Option<Tick> { E52_ACTUAL_PTS.get() }
  if(fs.readFileSync(filename,'utf8')!==text)fs.writeFileSync(filename,text);
  receipts.push({file,originalHash:wanted,patchedHash:hash(text),modified:file.includes('/codecs/')});
 }
-fs.writeFileSync(path.join(backupDir,'native-patch-'+Date.now()+'.json'),JSON.stringify({upstream:'176e6a9c585fd29e4b18d691663fe88a936c5b37',purpose:'Actual cache PTS, explicit GOP byte ceiling, original sample/edit-list preservation; experimental readback patch restored to upstream',files:receipts},null,2));
+fs.writeFileSync(path.join(backupDir,'native-patch.json'),JSON.stringify({upstream:'176e6a9c585fd29e4b18d691663fe88a936c5b37',purpose:'Actual cache PTS, explicit GOP byte ceiling, original sample/edit-list preservation; experimental readback patch restored to upstream',files:receipts},null,2));

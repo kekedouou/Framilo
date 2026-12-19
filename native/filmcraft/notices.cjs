@@ -2,9 +2,9 @@
 // Collect licenses for the locked, normal Windows platform dependency closure.
 // This deliberately includes build/proc-macro packages present in cargo tree as well.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const root=path.resolve(__dirname,'../../verification-runs/e44');
+const root=path.resolve(__dirname,'build-inputs');
 const source=path.resolve(process.argv[2]||path.join(root,'filmcraft-source/filmcraft-176e6a9c585fd29e4b18d691663fe88a936c5b37'));
-const output=process.argv[3]||path.resolve(__dirname,'../../plugin/bin');
+const output=process.argv[3]||path.resolve(__dirname,'../../packages/player-core/bin');
 const treeBytes=fs.readFileSync(path.join(root,'filmcraft-test/native-cargo-tree.txt'));
 const tree=(treeBytes[0]===0xff&&treeBytes[1]===0xfe?treeBytes.toString('utf16le'):treeBytes.toString('utf8')).replace(/^\uFEFF/,'');
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');

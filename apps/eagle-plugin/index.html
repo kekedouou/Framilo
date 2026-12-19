@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN" data-framilo-plugin-pending>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Framilo</title>
+  <script src="startup-audit.js"></script>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="graphite.css">
+</head>
+<body>
+  <main class="workspace">
+    <section class="player-pane" aria-label="视频播放器">
+      <div id="screen" class="screen">
+        <canvas id="picture" width="1280" height="720" aria-label="当前视频画面"></canvas>
+        <svg id="drawingLayer" class="drawing-layer" xmlns="http://www.w3.org/2000/svg" aria-label="当前帧屏幕标注" tabindex="0" hidden></svg>
+        <div id="drawingPanel" class="drawing-panel" role="region" aria-label="圈画工具" hidden>
+          <div class="drawing-tools" role="toolbar" aria-label="画面标注">
+            <div id="drawingTool" class="drawing-tool-group" role="group" aria-label="标注类型">
+              <button id="drawingToolPen" type="button" title="手写：画新笔画，点击同类笔画可移动" aria-label="手写" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 17-1 4 4-1L20 8l-3-3L5 17Zm10-10 3 3M4 21h6"/></svg></button>
+              <button id="drawingToolArrow" type="button" title="箭头：拖动绘制，点击同类箭头可调整" aria-label="箭头" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
+              <button id="drawingToolRect" type="button" title="矩形：拖动绘制，点击边线可移动" aria-label="矩形" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/></svg></button>
+              <button id="drawingToolEllipse" type="button" title="椭圆：拖动绘制，点击边线可移动" aria-label="椭圆" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="7"/></svg></button>
+              <button id="drawingToolText" type="button" title="文字：点击空白输入，双击已有文字修改" aria-label="文字" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M8 20h8"/></svg></button>
+              <button id="drawingToolEraser" type="button" title="局部橡皮擦：滚轮调整大小" aria-label="局部橡皮擦" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 14 9-10 7 6-9 10H8Zm2-2 7 6M11 20h10"/></svg></button>
+            </div>
+            <span class="drawing-divider" aria-hidden="true"></span>
+            <button id="drawingColorButton" class="drawing-color-button" type="button" title="颜色：所有工具共用最近选择" aria-label="圈画颜色" aria-expanded="false"><span></span></button>
+            <button id="drawingOptions" type="button" title="当前工具属性" aria-label="当前工具属性" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/><path d="M9 3v6M15 9v6M10 15v6"/></svg></button>
+            <button id="drawingDelete" type="button" title="删除选中对象（Delete）" aria-label="删除选中对象" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 10v7M14 10v7"/></svg></button>
+            <span class="drawing-divider" aria-hidden="true"></span>
+            <button id="drawingSave" class="drawing-save" type="button" title="保存整条标注（Enter）">保存</button><button id="drawingCancel" type="button" title="退出绘图（Esc）" aria-label="退出绘图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
+          <div id="drawingProperties" class="drawing-popover" hidden>
+            <label id="drawingWidthLabel" for="drawingWidth"><span id="drawingWidthName">线宽</span> <input id="drawingWidth" type="range" min="0.001" max="0.05" step="0.001" value="0.004" aria-label="线条粗细"></label>
+            <label id="drawingSizeLabel" for="drawingSize" hidden>字号 <input id="drawingSize" type="range" min="0.01" max="0.2" step="0.001" value="0.04" aria-label="画面文字大小"></label>
+          </div>
+          <div id="drawingPalette" class="drawing-popover drawing-palette" aria-label="颜色选择" hidden>
+            <button type="button" data-drawing-color="#ffd54f" style="--swatch:#ffd54f" aria-label="黄色"></button><button type="button" data-drawing-color="#ff5252" style="--swatch:#ff5252" aria-label="红色"></button><button type="button" data-drawing-color="#69d785" style="--swatch:#69d785" aria-label="绿色"></button><button type="button" data-drawing-color="#65b6ff" style="--swatch:#65b6ff" aria-label="蓝色"></button><button type="button" data-drawing-color="#ffffff" style="--swatch:#ffffff" aria-label="白色"></button><button type="button" data-drawing-color="#222222" style="--swatch:#222222" aria-label="黑色"></button>
+            <input id="drawingColor" type="color" value="#ffd54f" title="自定义颜色" aria-label="自定义圈画颜色">
+          </div>
+        </div>
+        <textarea id="drawingText" class="drawing-text" rows="1" wrap="off" aria-label="画面文字" spellcheck="false" hidden></textarea>
+        <button id="drawingTextDelete" class="drawing-text-delete" type="button" title="删除这段画面文字" aria-label="删除这段画面文字" hidden>×</button>
+        <p id="drawingMessage" class="drawing-message" role="status" hidden></p>
+        <div id="screenGestureRing" class="screen-gesture-ring" data-open="false" data-held="false" aria-hidden="true" aria-label="左右调整进度，上下调整倍速">
+          <span class="gesture-up">↑<small>加速</small></span><span class="gesture-right">→<small>前进</small></span>
+          <span class="gesture-down">↓<small>减速</small></span><span class="gesture-left">←<small>后退</small></span><i></i>
+        </div>
+        <output id="screenRateHint" class="screen-rate-hint" data-open="false" aria-live="off"></output>
+        <div id="notice" class="notice" role="status">正在打开视频…</div>
+        <p id="loopHelp" class="loop-help" role="status" hidden></p>
+      <div id="commentShade" class="comment-shade" aria-hidden="true" hidden></div>
+      <div id="commentEditor" class="comment-editor" role="region" aria-label="当前帧文字标注" hidden>
+        <p id="commentTime" class="muted"></p>
+        <select id="commentChoice" aria-label="选择当前帧要修改的文字" hidden></select>
+        <textarea id="commentText" rows="2" aria-label="标注文字" placeholder="记录当前画面的观察"></textarea>
+        <p id="commentKeyboardHint" class="muted">Enter保存 · Shift+Enter换行 · Esc取消 · 画面右键保存</p>
+        <p id="commentEditorStatus" class="muted" role="status"></p>
+        <div class="comment-actions"><button id="commentSave" type="button" hidden>保存</button><button id="commentCancel" type="button" hidden>取消</button></div>
+      </div>
+      </div>
+      <div class="transport">
+        <div class="timeline-area">
+          <div id="timeRuler" class="time-ruler" aria-hidden="true"></div>
+          <div id="timeline" class="timeline" role="slider" tabindex="0" aria-label="视频进度"
+            aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-disabled="true">
+            <canvas id="decodedCache" class="cache-strip" width="1" height="3" aria-label="绿条表示RAM中已解压的画面"></canvas>
+            <div class="rail"><div id="progress" class="progress"></div></div>
+            <div id="loopBand" class="loop-band" hidden></div>
+            <button id="loopHandleStart" class="loop-handle loop-handle-start" type="button" aria-label="循环起点" title="起点：选择时可拖动，【 / 】逐帧微调" hidden>起</button>
+            <button id="loopHandleEnd" class="loop-handle loop-handle-end" type="button" aria-label="循环终点" title="终点：选择时可拖动，【 / 】逐帧微调" hidden>终</button>
+            <span id="thumb" class="thumb"></span>
+            <output id="timeHint" class="time-hint" hidden>0:00.000</output>
+          </div>
+          <div id="commentMarkers" class="comment-markers" aria-label="时间点标注"></div>
+        </div>
+        <div class="controls">
+          <button id="play" type="button" title="播放 / 暂停（空格）" disabled>播放</button>
+          <button id="previous" type="button" title="上一帧（【 / [）" disabled>上一帧</button>
+          <button id="next" type="button" title="下一帧（】 / ]）" disabled>下一帧</button>
+          <label class="speed-control" title="Z还原1×，X减速，C加速；调整步长在设置中应用">速度 <select id="playbackRate" aria-label="播放速度" disabled><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option><option id="customPlaybackRate" value="custom" hidden disabled>当前速度</option></select></label>
+          <span class="time-readout"><output id="frameReadout" class="frame-readout">帧：—</output><span><output id="currentTime">0:00.000</output><span class="muted"> / </span><output id="duration">0:00.000</output></span></span>
+        </div>
+        <div class="loop-controls" aria-label="片段循环">
+          <button id="loopSelect" type="button" title="R短按选择/清除；长按R临时显示整段并调整，松开确认；Esc取消" disabled>选择片段（R）</button>
+          <button id="loopCancel" type="button" hidden>取消（Esc）</button>
+          <label title="L开启循环并展开片段，关闭恢复整段、保留范围"><input id="loopEnabled" type="checkbox" disabled>循环（L）</label>
+          <output id="loopRange" class="muted">未设置范围</output>
+        </div>
+      </div>
+    </section>
+    <aside class="sidebar" aria-label="素材信息">
+      <h1>素材</h1>
+      <p id="sourceName" class="source-name">未载入视频</p>
+      <p id="previewQuality" class="preview-quality">720p 预览</p>
+      <p id="memoryUsage" class="muted" title="当前视频由播放器管理的JPEG、解码图像、音频与在途预留；不包含浏览器、GPU或FFmpeg额外占用。">视频缓存 RAM：—</p>
+      <p id="cacheStatus" class="cache-status muted"></p>
+      <details class="memory-settings">
+        <summary>设置</summary>
+        <label for="qualitySelect">预览画质</label>
+        <select id="qualitySelect" aria-label="预览画质" disabled><option value="720p">720p</option><option value="1080p">1080p</option><option value="1440p">2K（1440p）</option><option value="2160p">4K UHD（2160p）</option></select>
+        <p class="muted">保持比例，不放大小视频。</p>
+        <label class="predecode-option"><input id="gpuAcceleration" type="checkbox" checked disabled> GPU加速</label>
+        <input id="forwardPredecode" type="checkbox" checked hidden disabled aria-hidden="true">
+        <label class="predecode-option"><input id="showDrawings" type="checkbox" checked> 显示屏幕标注（H）</label>
+        <label class="predecode-option"><input id="drawingToolbar" type="checkbox"> 显示圈画工具条</label>
+        <p class="muted">立即生效并记住选择，不删除标注，不需点击应用。</p>
+        <p class="muted">优先准备光标附近，自动替换远处画面。绿条表示已解压；未覆盖处首次拖动可能等待。</p>
+        <label class="predecode-option"><input id="showCacheStrip" type="checkbox" disabled> 显示缓存绿条</label>
+        <label for="drawingFadeSeconds">标注淡入淡出时长（秒）</label>
+        <input id="drawingFadeSeconds" type="number" min="0" max="1" step="0.05" value="0.25" aria-label="标注淡入淡出时长" disabled>
+        <p class="muted">0关闭；标注帧前后各该时长。点击应用生效，不重建缓存。</p>
+        <label for="wheelFrames">滚轮灵敏度</label>
+        <select id="wheelFrames" aria-label="滚轮逐帧灵敏度" disabled><option value="1">1帧 / 次</option><option value="2">2帧 / 次</option><option value="5">5帧 / 次</option><option value="10">10帧 / 次</option></select>
+        <p class="muted">画面或时间轴上滚上一帧、下滚下一帧；选择时微调当前端点。点击应用生效。</p>
+        <label for="rateStep">倍速调整步长</label>
+        <select id="rateStep" aria-label="倍速调整步长" disabled><option value="0.1" selected>0.1× / 次</option><option value="0.2">0.2× / 次</option><option value="0.25">0.25× / 次</option><option value="0.5">0.5× / 次</option></select>
+        <p class="muted">X减速、C加速，范围0.1×～4×；Z还原1×。点击应用生效。</p>
+        <label for="memoryMiB">视频缓存内存上限</label>
+        <div class="memory-controls"><select id="memoryMiB" aria-label="视频缓存内存上限" disabled>
+          <option value="512">512 MB</option><option value="1024">1 GB</option><option value="2048">2 GB</option>
+          <option value="3072">3 GB</option><option value="4096">4 GB</option><option value="5120">5 GB</option>
+          <option value="6144">6 GB</option><option value="7168">7 GB</option><option value="8192">8 GB</option>
+          <option value="9216">9 GB</option><option value="10240">10 GB</option>
+        </select><button id="memoryApply" type="button" disabled>应用</button></div>
+        <p id="memoryAllowance" class="muted"></p>
+        <p id="memoryStatus" class="muted" role="status"></p>
+        <h2 class="settings-heading">缓存管理</h2>
+        <p class="muted">1天未使用的缓存在下次载入时清理；磁盘上限5GB。</p>
+        <button id="cacheClearOther" type="button" disabled>清除其他视频缓存</button>
+        <p id="cacheClearStatus" class="muted" role="status"></p>
+      </details>
+      <p id="status" class="status" role="status">等待素材</p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button id="retry" type="button" hidden>重试</button>
+      <section class="comments" aria-label="视频标注">
+        <div class="comment-heading"><h2>标注</h2><button id="commentAdd" type="button" title="N添加或修改当前帧文字标注" disabled>文字</button><button id="drawingNew" type="button" title="D进入当前帧圈画，再按D保存退出" disabled>圈画（D）</button></div>
+        <p id="drawingStatus" class="muted" role="status"></p>
+        <p id="commentStatus" class="muted" role="status"></p>
+        <p id="commentDraftPreview" class="comment-draft-preview" hidden></p>
+        <div id="commentList" class="comment-list"></div>
+      </section>
+    </aside>
+  </main>
+  <p id="proxyState" class="native-proxy-state" role="status" hidden></p>
+  <div id="drawingExit" class="drawing-exit" role="dialog" aria-modal="true" aria-label="未保存标注" tabindex="-1" hidden>
+    <div><p id="drawingExitMessage"></p><button id="drawingExitSave" type="button">保存后继续</button><button id="drawingExitDiscard" type="button">放弃修改</button><button id="drawingExitReturn" type="button">返回编辑</button></div>
+  </div>
+  <script src="playback-common.js"></script>
+  <script src="native-renderer.js"></script>
+  <script src="native-player.js"></script>
+  <script src="loop-selection.js"></script>
+  <script src="timeline-view.js"></script>
+  <script src="drawing-erase.js"></script>
+  <script src="drawing-model.js"></script>
+  <script src="drawing-ui.js"></script>
+  <script src="screen-gestures.js"></script>
+  <script src="screen-gesture-ui.js"></script>
+  <script src="interface-icons.js"></script>
+  <script src="timeline-strip.js"></script>
+  <script src="settings-view.js"></script>
+  <script src="graphite-shell.js"></script>
+  <script src="context-wheel.js"></script>
+  <script src="ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

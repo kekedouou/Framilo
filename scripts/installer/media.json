@@ -1,0 +1,14 @@
+{
+  "version": "9.0.2-Framilo",
+  "upstream": "946fcce07b6dcd0331c8cc609192aeff5e1924f8",
+  "source": "Framilo-ffmpeg-9.0.2-src.zip",
+  "sourceSha256": "ca6cf354d9fcf2a9692e1c890015de6a99b9b1630ccf7a0e12661c3d3e10fc89",
+  "archive": "Framilo-ffmpeg-9.0.2-win-x64.zip",
+  "archiveSha256": "2510a5f09d77ea9a7e3bf1f9abe8b5b4537ae508f4ad245126d66b40053ee981",
+  "files": {
+    "ffmpeg.exe": "70914413adbd32b818d1dc1890dc650498a5a1a0f7d41e8da60ee78292232122",
+    "ffprobe.exe": "f54558dff974cf68e0033623f69b1adf2feae88199ae6f851eb87f3cfd860d29",
+    "FFmpeg-LICENSE": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "FFmpeg-README.txt": "e142b00e1ac11d34a6275b3ecb30cffcb9f7ba23156fcc302b399615549bccd2"
+  }
+}

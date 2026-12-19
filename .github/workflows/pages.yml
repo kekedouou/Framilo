@@ -1,0 +1,124 @@
+name: Publish Framilo for Windows
+on:
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'kekedouou/Framilo' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify website and published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node <<'NODE'
+          async function verify(plan, env, request, directory) {
+            const fs = require('node:fs'), assert = require('node:assert/strict');
+            const sha = data => require('node:crypto').createHash('sha256').update(data).digest('hex');
+            assert.equal(env.GITHUB_REPOSITORY, 'kekedouou/Framilo');
+            assert.equal(env.GITHUB_REF, 'refs/heads/main');
+            assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch');
+            assert.match(env.GITHUB_SHA, /^[0-9a-f]{40}$/);
+            const files = [];
+            function walk(dir, prefix) {
+              assert(fs.lstatSync(dir).isDirectory());
+              for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+                const file = dir + '/' + item.name, key = prefix + item.name;
+                if (item.isDirectory()) walk(file, key + '/');
+                else {
+                  assert(item.isFile() && fs.lstatSync(file).nlink === 1, 'Invalid Pages file');
+                  files.push(key + ' ' + sha(fs.readFileSync(file)));
+                }
+              }
+            }
+            walk(directory, '');
+            assert.equal(sha(files.sort().join('\n')), plan.site, 'Unreviewed website');
+            const api = async route => {
+              const response = await request('https://api.github.com/repos/kekedouou/Framilo/' + route, {
+                headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + env.GH_TOKEN },
+                redirect: 'error', signal: AbortSignal.timeout(15000)
+              });
+              assert.equal(response.status, 200, 'Cannot verify ' + route);
+              return response.json();
+            };
+            const release = await api('releases/tags/' + plan.tag);
+            assert.equal(release.tag_name, plan.tag);
+            assert.equal(release.draft, false);
+            assert.equal(release.prerelease, false);
+            assert.equal(release.assets.length, plan.assets.length);
+            for (const expected of plan.assets) {
+              const asset = release.assets.find(a => a.name === expected.name);
+              assert(asset && asset.state === 'uploaded', 'Missing ' + expected.name);
+              assert.equal(asset.browser_download_url, 'https://github.com/kekedouou/Framilo/releases/download/' + plan.tag + '/' + expected.name);
+              assert.equal(asset.size, expected.size);
+              assert.equal(asset.digest, 'sha256:' + expected.sha256, expected.name);
+            }
+            for (const ref of ['tags/' + plan.tag, 'heads/main']) {
+              const value = await api('git/ref/' + ref);
+              assert.equal(value.ref, 'refs/' + ref);
+              assert.equal(value.object.type, 'commit');
+              assert.equal(value.object.sha, env.GITHUB_SHA, 'Unexpected target for ' + ref);
+            }
+          }
+          const plan = {
+            "tag": "standalone-v1.0.0",
+            "site": "994139d4765eb7285e7e8ab9e0399f51b4414b654d52927d45c36bd43005f3a9",
+            "assets": [
+              {
+                "name": "Framilo-1.0.0-win-x64-Setup.exe",
+                "size": 143906816,
+                "sha256": "17c9efef4c78afd4359e299f5ca4ff7d5f6507fd866c622db240daf671dfb43c"
+              },
+              {
+                "name": "Framilo-ffmpeg-9.0.2-win-x64.zip",
+                "size": 24085350,
+                "sha256": "2510a5f09d77ea9a7e3bf1f9abe8b5b4537ae508f4ad245126d66b40053ee981"
+              },
+              {
+                "name": "Framilo-ffmpeg-9.0.2-src.zip",
+                "size": 43328660,
+                "sha256": "ca6cf354d9fcf2a9692e1c890015de6a99b9b1630ccf7a0e12661c3d3e10fc89"
+              },
+              {
+                "name": "THIRD-PARTY.txt",
+                "size": 1571,
+                "sha256": "0fe1fc2bb92dce1e409af24cf87bb7d3488f6ebdd3821ebc58bc61c1e38adfe9"
+              },
+              {
+                "name": "SHA256SUMS.txt",
+                "size": 374,
+                "sha256": "f2b96f3acb8ef2a0a477bf605898321c1821be84e4d23ce6f9d2a069d19f337b"
+              }
+            ]
+          };
+          verify(plan, process.env, fetch, 'site').catch(error => { console.error(error.message); process.exitCode = 1; });
+          NODE
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+          retention-days: 1
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
