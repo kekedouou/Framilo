@@ -9,8 +9,8 @@
   <meta name="description" content="Framilo 是 Windows 上的视频参考与标注播放器。逐帧查看本地视频，循环播放动作片段，把圈画和笔记留在对应帧上。">
   <title>Framilo · 视频参考与标注播放器</title>
   <link rel="icon" href="icon.svg">
-  <link rel="stylesheet" href="theme.css">
-  <script defer src="showcase.js"></script>
+  <link rel="stylesheet" href="theme.css?v=c444a644fe8d">
+  <script defer src="showcase.js?v=08db1944da01"></script>
 </head>
 <body id="top">
 <div class="presentation">
@@ -66,12 +66,11 @@
     <div class="focus">
       <div class="window">
         <div id="stage" role="group" aria-label="Framilo 独立版">
-          <div class="player-status">
-            <span role="status">正在载入播放器…</span>
+          <img id="cover" src="media/demo-overview.webp" fetchpriority="high" alt="">
+          <button id="play-demo" hidden>播放演示</button>
+          <div class="player-status" hidden>
+            <span role="status"></span>
             <button type="button" hidden>重新加载</button>
-          </div>
-          <div id="pointer" aria-hidden="true" hidden>
-            <svg viewBox="0 0 24 30" fill="#fff" stroke="#080c12" stroke-width="1.5" stroke-linejoin="round"><path d="M1 1 2 24 8 18 13 28 18 25 13 16 22 16Z"/></svg>
           </div>
           <button id="enter" aria-label="开始自由体验" hidden></button>
         </div>

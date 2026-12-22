@@ -98,41 +98,12 @@
     }
     if(live)memory.seeded=true;
   }
-  // Decode requested thumbnails off the playback timeline. A late seek may
-  // fill its own row's cache, but must never reinsert a deleted/replaced note.
-  let decoder,queue=Promise.resolve();
+  // Bundled records have fixed ordinals. Edits carry their own canvas capture.
   function preview(media,record){
     if(!record)return '../media/'+media+'.webp';
     const row=notes.get(record);
     if(!row||row.clip!==media)return null;
-    if(row.thumb)return row.thumb;
-    const task=queue.then(()=>new Promise((resolve,reject)=>{
-      if(row.thumb)return resolve(row.thumb);
-      if(!decoder){
-        decoder=document.createElement('video');
-        decoder.muted=true;decoder.playsInline=true;decoder.preload='auto';
-      }
-      const sample=decoder,target=(row.frameOrdinal+.4)/fps;
-      const finish=error=>{
-        clearTimeout(timeout);
-        sample.onloadedmetadata=sample.onseeked=sample.onerror=null;
-        if(error){decoder=null;reject(error)}
-        else resolve(row.thumb);
-      };
-      const fail=()=>finish(Error('缩略图暂不可用'));
-      const timeout=setTimeout(fail,5000);
-      sample.onerror=fail;
-      sample.onseeked=()=>{
-        try{row.thumb=thumbnail(sample,clips[media]);finish()}catch(e){finish(e)}
-      };
-      if(sample.dataset.clip!==media){
-        sample.dataset.clip=media;
-        sample.onloadedmetadata=()=>{sample.currentTime=target};
-        sample.src='../media/'+media+'.webm';
-      }else sample.currentTime=target;
-    }));
-    queue=task.catch(()=>{});
-    return task;
+    return row.thumb||'../media/note-'+row.id+'.webp';
   }
   let displayed=-1,ready=false;
   function painted(){

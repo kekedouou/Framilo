@@ -2,19 +2,20 @@
 const $=selector=>document.querySelector(selector);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const pin=$('.pin'), stage=$('#stage'), hero=$('.hero'), enter=$('#enter'), caption=$('.caption');
-const pointer=$('#pointer'),steps=$('.steps');
+const playDemo=$('#play-demo'),steps=$('.steps');
+let cover=$('#cover'),movie,settle,buffering;
 const statusPanel=$('.player-status'),statusText=$('.player-status span'),retry=$('.player-status button');
 const scenes=[
   {id:'overview',clip:'charge',label:'拖动与圈画'},
-  {id:'observe',clip:'impact',label:'逐帧观察',steps:['逐帧观察','变速预览','选取片段','循环慢放']},
-  {id:'pen',clip:'spring',label:'帧上标注',steps:['快捷轮盘','圈画','笔记','保存标注']},
-  {id:'records',clip:'charge',label:'视频与记录',steps:['视频库','圈画预览','定位原帧','侧栏回看']},
+  {id:'observe',cues:[2.63,4.9,9.47],clip:'impact',label:'逐帧观察',steps:['逐帧观察','变速预览','选取片段','循环慢放']},
+  {id:'pen',cues:[1.77,3.17,5.23],clip:'spring',label:'帧上标注',steps:['快捷轮盘','圈画','笔记','保存标注']},
+  {id:'records',cues:[1.8,3.07,5.5],clip:'charge',label:'视频与记录',steps:['视频库','圈画预览','定位原帧','侧栏回看']},
   {id:'try',clip:'helmet',label:'自由体验'}
 ];
 const copies=[...document.querySelectorAll('.copy')];
 const memory={notes:new Map(),drafts:new Map(),copy:value=>structuredClone(value)};
 const ease='cubic-bezier(.2,.74,.19,1)';
-let current=-1,practice=false,visible=false,frame,loading,playground,review,deadline;
+let current=-1,practice=false,visible=false,playground,review,deadline;
 
 
 function size(){
@@ -29,103 +30,157 @@ function size(){
   }
 }
 new ResizeObserver(size).observe(stage);
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting}).observe(stage);
+new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting;
+  playback();
+}).observe(stage);
+document.addEventListener('visibilitychange',playback);
 function expand(value){stage.classList.toggle('expanded',value);size()}
 function sync(){
-  const free=scenes[current].id==='try'&&frame===playground&&!!frame&&!loading&&statusPanel.hidden;
+  const live=scenes[current]?.id==='try';
+  const free=live&&playground?.dataset.ready==='true';
   enter.hidden=!free||practice;
   stage.classList.toggle('live',practice);
-  if(playground)playground.inert=!practice;
-  caption.hidden=!free;
-  caption.textContent=practice?'样片无声，点画面外暂停体验':'点击画面，体验无声样片';
+  if(playground){
+    playground.hidden=!live;
+    playground.style.opacity=free?'1':'0';
+    playground.inert=!practice;
+  }
+  caption.hidden=!live||!statusPanel.hidden;
+  caption.textContent=!free?'正在准备自由体验…':practice?'样片无声，点画面外暂停体验':'点击画面，体验无声样片';
 }
 function highlight(index){
   [...steps.children].forEach((el,i)=>el.classList.toggle('lit',i===index));
 }
-function present({x,y,pressed}){
-  if(reduced.matches){pointer.hidden=true;return}
-  pointer.hidden=false;
-  pointer.style.transform='translate3d('+x*100+'cqw,'+y*100+'cqh,0)';
-  pointer.classList.toggle('pressed',pressed);
+function playingAllowed(){
+  return visible&&!document.hidden&&!review?.paused();
 }
-function retire(el){
-  if(el===playground)el.hidden=true;
-  else el.remove();
+function playback(){
+  const el=movie;
+  if(!el)return;
+  if(!playingAllowed()){el.pause();return}
+  if(!playDemo.hidden)return;
+  el.play().catch(()=>{
+    if(movie===el&&playingAllowed())playDemo.hidden=false;
+  });
 }
-// Keep the practice document mounted, so returning to it restores the
-// selected video, position, unsaved drawing, layout and playback controls.
+function stopMovie(){
+  const el=movie;
+  movie=null;
+  clearTimeout(buffering);
+  playDemo.hidden=true;
+  if(!el)return;
+  el.pause();
+  el.removeAttribute('src');
+  el.load();
+  el.remove();
+}
+function showMovie(feature){
+  const el=movie=document.createElement('video');
+  el.muted=true;el.playsInline=true;el.loop=true;
+  el.setAttribute('aria-hidden','true');
+  el.style.opacity='0';
+  el.onplaying=()=>{
+    if(el!==movie)return;
+    clearTimeout(buffering);
+    playDemo.hidden=true;
+    el.style.opacity='1';
+  };
+  el.onwaiting=()=>{
+    if(el!==movie)return;
+    clearTimeout(buffering);
+    buffering=setTimeout(()=>{if(el===movie)playDemo.hidden=false},8000);
+  };
+  el.onerror=()=>{if(el===movie){stopMovie();playDemo.hidden=false}};
+  el.onpause=()=>{
+    if(el===movie&&el.paused&&playingAllowed())playDemo.hidden=false;
+  };
+  let step=-1;
+  el.ontimeupdate=()=>{
+    if(el!==movie||!feature.cues)return;
+    const index=feature.cues.filter(t=>t<=el.currentTime).length;
+    if(index!==step)highlight(step=index);
+  };
+  el.src='media/demo-'+feature.id+'.mp4';
+  stage.append(el);
+  el.onwaiting();
+  playback();
+}
+playDemo.onclick=()=>{
+  if(playDemo.hidden)return;
+  stopMovie();
+  showMovie(scenes[current]);
+};
+// A single practice document owns the visitor's timeline, notes and drafts.
+// Its asynchronous callbacks must never cover a different chapter.
+function practicePlayer(feature){
+  if(playground){size();sync();return}
+  const el=playground=document.createElement('iframe');
+  el.title=stage.getAttribute('aria-label');
+  el.inert=true;el.style.opacity='0';
+  function failed(){
+    if(el!==playground)return;
+    clearTimeout(deadline);
+    leave();
+    el.dataset.ready='false';
+    if(scenes[current].id==='try'){
+      statusPanel.hidden=retry.hidden=false;
+      statusText.textContent='播放器未能载入';
+      sync();
+    }
+  }
+  retry.onclick=()=>{
+    if(el!==playground)return;
+    playground=null;el.remove();mount();
+  };
+  el.sessionConfig={
+    feature,live:true,memory,
+    active:()=>practice&&playground===el&&playingAllowed(),
+    ready(){
+      if(el!==playground)return;
+      clearTimeout(deadline);
+      el.dataset.ready='true';
+      if(scenes[current].id==='try'){statusPanel.hidden=true;sync();size()}
+    },
+    failed,close:leave,expand
+  };
+  deadline=setTimeout(failed,12000);
+  el.addEventListener('load',()=>{if(!el.sessionConfig.connected)failed()});
+  el.src='renderer/index.html?v=9f8575f0de29';
+  stage.append(el);size();
+}
 function mount(){
   const feature=scenes[current],live=feature.id==='try';
+  clearTimeout(settle);
+  stopMovie();
   stage.setAttribute('aria-label','Framilo 独立版 · '+feature.label);
-  pointer.hidden=true;
+  statusPanel.hidden=retry.hidden=true;
   steps.hidden=!feature.steps;
   steps.replaceChildren(...(feature.steps||[]).map(label=>{
     const item=document.createElement('span');item.textContent=label;return item;
   }));
-  if(loading)retire(loading);
-  if(frame)frame.inert=true;
-  const el=live&&playground?playground:document.createElement('iframe');
-  if(live)playground=el;
-  loading=el;
-  clearTimeout(deadline);
-  retry.hidden=true;
-  statusPanel.hidden=!!frame;
-  statusPanel.style.setProperty('--cover','url(media/'+feature.clip+'.webp)');
-  statusText.textContent='正在载入播放器…';
+  // Replace the image node too. Changing src alone can keep the previous
+  // chapter visible while a slow connection fetches the next poster.
+  const src=live?'media/helmet.webp':'media/demo-'+feature.id+'.webp';
+  if(cover.getAttribute('src')!==src){
+    const next=new Image();
+    next.id='cover';next.alt='';next.src=src;
+    cover.replaceWith(next);cover=next;
+  }
   sync();
-  function failed(){
-    if(loading!==el&&!(frame===el&&!loading))return;
-    clearTimeout(deadline);
-    leave();
-    statusPanel.hidden=retry.hidden=false;
-    statusText.textContent='播放器未能载入';
-    sync();
+  if(live){
+    if(playground?.dataset.ready==='false')playground.sessionConfig.failed();
+    else if(playground)size();
+    else if(document.readyState==='complete')settle=setTimeout(()=>practicePlayer(feature),140);
+    else window.addEventListener('load',()=>{
+      if(feature===scenes[current]&&!playground)practicePlayer(feature);
+    },{once:true});
+  }else if(reduced.matches){
+    playDemo.hidden=false;
+  }else{
+    highlight(0);
+    settle=setTimeout(()=>showMovie(feature),current===0?0:110);
   }
-  deadline=setTimeout(failed,8000);
-  retry.onclick=()=>{
-    if(el===frame)frame=null;
-    if(el===playground)playground=null;
-    loading=null;
-    el.remove();
-    mount();
-  };
-  el.title=stage.getAttribute('aria-label');
-  el.inert=true;el.hidden=false;
-  if(!live){el.setAttribute('aria-hidden','true');el.tabIndex=-1}
-  el.style.opacity='0';
-  function reveal(){
-    el.dataset.ready='true';
-    if(el!==loading)return;
-    clearTimeout(deadline);
-    statusPanel.hidden=true;
-    const previous=frame;
-    frame=el;loading=null;el.style.opacity='';
-    sync();
-    el.style.zIndex='1';
-    if(previous&&previous!==el){
-      previous.style.zIndex='0';
-      if(reduced.matches)retire(previous);
-      else{
-        const fade=el.animate([{opacity:0},{opacity:1}],{duration:400,easing:ease});
-        fade.onfinish=()=>{if(previous!==frame&&previous!==loading)retire(previous)};
-      }
-    }
-    if(practice)el.contentWindow.focus();
-  }
-  if(el.isConnected){
-    el.sessionConfig.ready=reveal;el.sessionConfig.failed=failed;
-    size();
-    if(el.dataset.ready)reveal();
-    return;
-  }
-  el.sessionConfig={
-    feature,live,memory,
-    active:()=>el===frame&&!loading&&visible&&!document.hidden&&!review?.paused()&&(live?practice:!reduced.matches),
-    present,highlight,ready:reveal,failed,close:leave,expand
-  };
-  el.addEventListener('load',()=>{if(!el.sessionConfig.connected)failed()});
-  el.src='renderer/index.html';
-  stage.append(el);size();
 }
 enter.onclick=()=>{
   if(enter.hidden||scenes[current].id!=='try'||practice)return;
@@ -214,19 +269,34 @@ function legacyLink(){
     document.getElementById(alias).scrollIntoView();
   }
 }
-window.addEventListener('hashchange',legacyLink);
+window.addEventListener('hashchange',()=>{
+  legacyLink();
+  const id=location.hash.slice(1);
+  if(id!=='top'&&!scenes.some(scene=>scene.id===id))return;
+  // A focused editor can scroll its iframe back into view during smooth
+  // navigation. Release it before settling on the requested anchor.
+  if(practice&&id!=='try'){
+    leave();
+    document.getElementById(id).scrollIntoView({behavior:'instant'});
+  }
+});
 legacyLink();
 
-// Let the browser attach page comments to the top document before creating
-// the player iframe. Resize and scroll must not mount it ahead of this point.
+// Chapters can follow scrolling even while the initial poster is in flight.
+// Only practice waits for load so page comments attach to the top document.
 function startShowcase(){
   measure();
+  for(const feature of scenes.slice(1,-1)){
+    const poster=new Image();
+    poster.fetchPriority='low';
+    poster.src='media/demo-'+feature.id+'.webp';
+  }
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',measure);
-  reduced.addEventListener('change',()=>{pointer.hidden=reduced.matches;schedule()});
+  reduced.addEventListener('change',()=>{if(scenes[current].id!=='try')mount();schedule()});
   new ResizeObserver(measure).observe($('.track'));
 }
-window.addEventListener('load',async()=>{
+window.addEventListener('DOMContentLoaded',async()=>{
   requestAnimationFrame(startShowcase);
 },{once:true});
 

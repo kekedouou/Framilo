@@ -215,6 +215,9 @@ window.createShowcaseDemo=function({feature,id,move,player,clearExample,config})
     if(duration===undefined)duration=typeof action.ms==='function'?action.ms():action.ms;
     elapsed+=dt;
     action.run(duration?Math.min(1,elapsed/duration):1);
-    if(elapsed>=duration){elapsed=0;duration=undefined;i=(i+1)%actions.length}
+    if(elapsed>=duration){
+      elapsed=0;duration=undefined;i=(i+1)%actions.length;
+      if(!i)config.ended?.();
+    }
   };
 };

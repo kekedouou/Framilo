@@ -68,12 +68,15 @@ jobs:
               const value = await api('git/ref/' + ref);
               assert.equal(value.ref, 'refs/' + ref);
               assert.equal(value.object.type, 'commit');
-              assert.equal(value.object.sha, env.GITHUB_SHA, 'Unexpected target for ' + ref);
+              const expected = ref === 'heads/main' ? env.GITHUB_SHA : plan.releaseCommit;
+              assert.match(expected, /^[0-9a-f]{40}$/);
+              assert.equal(value.object.sha, expected, 'Unexpected target for ' + ref);
             }
           }
           const plan = {
             "tag": "standalone-v1.0.0",
-            "site": "994139d4765eb7285e7e8ab9e0399f51b4414b654d52927d45c36bd43005f3a9",
+            "releaseCommit": "c26b7d89f1bb24f6e2062cd427f7559dbd45f8a9",
+            "site": "1955997af9c23b33c9d2d7d4460e4a72c36af702af42336b0e58ada02d662d78",
             "assets": [
               {
                 "name": "Framilo-1.0.0-win-x64-Setup.exe",
