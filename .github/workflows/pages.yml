@@ -76,7 +76,7 @@ jobs:
           const plan = {
             "tag": "standalone-v1.0.0",
             "releaseCommit": "c26b7d89f1bb24f6e2062cd427f7559dbd45f8a9",
-            "site": "1955997af9c23b33c9d2d7d4460e4a72c36af702af42336b0e58ada02d662d78",
+            "site": "339eb551b79a0c6922cc58c10ad4bcd2132ee1b1811f8784aa8d7e011e8795d8",
             "assets": [
               {
                 "name": "Framilo-1.0.0-win-x64-Setup.exe",

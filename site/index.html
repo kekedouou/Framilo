@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,8 +9,8 @@
   <meta name="description" content="Framilo 是 Windows 上的视频参考与标注播放器。逐帧查看本地视频，循环播放动作片段，把圈画和笔记留在对应帧上。">
   <title>Framilo · 视频参考与标注播放器</title>
   <link rel="icon" href="icon.svg">
-  <link rel="stylesheet" href="theme.css?v=c444a644fe8d">
-  <script defer src="showcase.js?v=08db1944da01"></script>
+  <link rel="stylesheet" href="theme.css?v=b2d9a98f5b7c">
+  <script defer src="showcase.js?v=85ccac5c70a4"></script>
 </head>
 <body id="top">
 <div class="presentation">
@@ -66,7 +66,7 @@
     <div class="focus">
       <div class="window">
         <div id="stage" role="group" aria-label="Framilo 独立版">
-          <img id="cover" src="media/demo-overview.webp" fetchpriority="high" alt="">
+          <img id="cover" src="media/demo-overview.webp?v=cd71283374e3" fetchpriority="high" alt="">
           <button id="play-demo" hidden>播放演示</button>
           <div class="player-status" hidden>
             <span role="status"></span>
