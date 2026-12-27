@@ -26,4 +26,22 @@ async function openIncoming(current, sync, input, { confirm, isCurrent = () => t
   if (isCurrent() && result?.status === 'ready' && !row) sync.deactivate();
   return result;
 }
-module.exports = { openIncoming };
+
+function createIncomingRequest(open, notify) {
+  let generation = 0;
+  return async file => {
+    const id = ++generation, current = () => id === generation;
+    notify({status:'starting'});
+    try {
+      const result = await open(file, current);
+      if (!current()) return;
+      if (['cancelled','superseded'].includes(result?.status)) return notify({status:'cancelled'});
+      if (result?.status === 'no-eagle-selection') throw Error('请在 Eagle 中选择一个视频。');
+      if (result?.status !== 'ready') throw Error(result?.error?.message || '视频未能打开。');
+      notify({status:'ready'});
+    } catch (error) {
+      if (current()) notify({status:'failed',message:error.message});
+    }
+  };
+}
+module.exports = { openIncoming, createIncomingRequest };

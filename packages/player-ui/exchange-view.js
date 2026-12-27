@@ -46,7 +46,19 @@
         const privacy = element('p', '标注包包含原片路径，可能显示用户名和文件夹名。分享前请检查。', 'fm-exchange-help');
         privacy.id = 'fm-export-privacy';
         for (const b of [all, single]) b.setAttribute('aria-describedby', privacy.id);
-        mount.replaceChildren(privacy, actions, detail);
+        const failure = element('p','','fm-exchange-video');
+        failure.setAttribute('role','alert');
+        failure.hidden = true;
+        const folder = button('打开标注文件夹', async () => {
+          folder.disabled = true;
+          failure.hidden = true;
+          try { await host.openAnnotationFolder(); }
+          catch (error) {
+            failure.hidden = false;
+            failure.textContent = '无法打开标注文件夹，请检查磁盘和权限后重试。' + error.message;
+          } finally { folder.disabled = false; }
+        });
+        mount.replaceChildren(privacy, actions, detail, failure);
         return;
       }
       const labels = {

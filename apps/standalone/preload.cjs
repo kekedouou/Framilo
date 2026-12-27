@@ -18,7 +18,7 @@ async function reloadPreview(row,quality) {
 function enablePreview(current,row) {
   const token=proxies.view(row).token;
   return takeover.start(current.session,row,token,()=>{
-    if(current!==service||hidden||changingPaths||closingLink)return false;
+    if(current!==service||hidden||closingLink)return false;
     const view=proxies.view(row);
     return view.enabled&&view.token===token;
   });
@@ -27,7 +27,7 @@ function createProxies() {
   return createManager({
     options:playbackOptions,tools:configuration.tools,cacheRoot:configuration.cacheRoot,
     notify(id,changed) {
-      if(!service || closingLink || changingPaths)return;
+      if(!service || closingLink)return;
       if(changed)libraryListener?.();
       const state=service.session.snapshot();
       if(state.source?.id===id)listener?.(state);
@@ -37,7 +37,7 @@ function createProxies() {
 }
 async function choosePreview(value) {
   const current=protectDraft(), state=current.session.snapshot(), row=state.source;
-  if(!row||changingPaths||closingLink)return {status:'superseded'};
+  if(!row||closingLink)return {status:'superseded'};
   const before=proxies.view(row);
   const toggle=value==='proxy-on'||value==='proxy-off';
   if(toggle&&before.phase!=='ready')return {status:'superseded'};
@@ -61,7 +61,7 @@ async function choosePreview(value) {
 }
 async function proxyAction(id,action,token) {
   const current=protectDraft();
-  if(changingPaths||sourceWork||closingLink)throw Error('请等待当前操作完成。');
+  if(sourceWork||closingLink)throw Error('请等待当前操作完成。');
   const row=current.library.gallery().media.find(r=>r.id===id);
   if(!row || row.proxy.token!==token)throw Error('视频状态已变化，请重新查看封面。');
   const state=current.session.snapshot();
@@ -75,8 +75,7 @@ async function proxyAction(id,action,token) {
   return {status:'applied'};
 }
 let service, configuration, listener = null, closeListener = null, dropListener = null, windowListener = null, openProgressListener = null, libraryListener = null;
-const { createPathPreferences, migrateData, overlaps } = require('./storage-paths.cjs');
-const approvedDirectories = new Set();
+const { createPathPreferences } = require('./storage-paths.cjs');
 const opened = new Set(), candidates = new Map();
 let sourceWork;
 let confirmSameName;
@@ -125,7 +124,7 @@ function protectDraft() {
   return current;
 }
 async function runSourceWork(action) {
-  if (sourceWork || changingPaths || closingLink) throw Error('请等待当前存储操作完成。');
+  if (sourceWork || closingLink) throw Error('请等待当前存储操作完成。');
   const current = protectDraft(), controller = new AbortController();
   const task = Promise.resolve().then(() => action(current, controller.signal));
   sourceWork = { controller, task };
@@ -151,7 +150,7 @@ ipcRenderer.on('framilo:visible', async (_, restore) => {
     return;
   }
   restoreAfterIdle = false;
-  await resumePlayer().catch(error => dropListener?.({status:'failed',message:error.message}));
+  await resumePlayer().catch(error => dropListener?.({status:'invalid',message:error.message}));
 });
 async function hideWindow(restorePlayer) {
   const current = ready(), epoch = ++hiddenEpoch;
@@ -161,7 +160,7 @@ async function hideWindow(restorePlayer) {
   const parked = park(current).catch(() => {});
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => {
-    if (!hidden || epoch !== hiddenEpoch || current !== service || changingPaths || closingLink) return;
+    if (!hidden || epoch !== hiddenEpoch || current !== service || closingLink) return;
     idled = parked.then(() => {
       if (hidden && epoch === hiddenEpoch && current === service) {
         return current.releasePlayback().then(released => { restoreAfterIdle = released && restorePlayer; });
@@ -170,7 +169,11 @@ async function hideWindow(restorePlayer) {
   }, 30000);
   return { status:'hidden' };
 }
+const localFiles = Object.freeze({
+  resolveFile: () => null, openFile: () => null, open: () => null, deactivate() {}
+});
 function linkage() {
+  if (configuration.isolated) return localFiles;
   const current = ready();
   if (eagleService !== current) {
     eagleService = current;
@@ -188,7 +191,7 @@ function linkage() {
   return eagleSync;
 }
 async function pollEagle() {
-  if (!service || changingPaths || closingLink || sourceWork) return;
+  if (configuration?.isolated || !service || closingLink || sourceWork) return;
   try {
     const state = await linkage().refresh();
     const message = state?.reason;
@@ -211,72 +214,11 @@ async function openStored(current, row, explicit=true) {
   return result;
 }
 window.addEventListener('focus', pollEagle);
-const storageKeys = ['dataRoot', 'cacheRoot'];
-let changingPaths = false;
-async function changePaths(proposed, restorePlayback = false) {
-  if (sourceWork) throw Error('请等待当前标注导入或定位操作完成。');
-  if (eagleSync?.pending()) throw Error('请等待 Eagle 标注同步完成。');
-  const current = protectDraft();
-  if(Object.keys(proposed).some(key=>!storageKeys.includes(key)))throw Error('只可指定标注与缓存目录。');
-  const value = Object.fromEntries(storageKeys.map(key => [key, proposed[key] ?? current[key]]));
-  const changed = storageKeys.filter(key => !pathEquals(value[key],current[key]));
-  if (!changed.length) return { status: 'applied' };
-  const moving=changed.includes('cacheRoot');
-  for (const key of changed) {
-    if (!approvedDirectories.has(value[key])) throw Error('请通过目录选择器选择保存路径。');
-    if(storageKeys.some(other=>overlaps(current[other],value[key])))throw Error('新目录不能与当前使用的目录相同或嵌套。');
-  }
-  if (overlaps(value.dataRoot,value.cacheRoot))throw Error('标注与缓存目录必须分离。');
-  value.thumbnailRoot=path.join(value.cacheRoot,'thumbnails');
-  const {ensureWritableDirectory,migrateThumbnails,retireStills}=require('./thumbnail-store.cjs');
-  if(moving)ensureWritableDirectory(value.cacheRoot);
-  const prefs=createPathPreferences(configuration),previous=prefs.snapshot();
-  let saved=false,closed=false,migration,copied,retained=0;
-  const rows=current.library.snapshot().media;
-  await park(current);
-  try {
-    await proxies.freeze();
-    if(closingLink)throw Error('退出期间不切换存储位置。');
-    if ((await current.close()).status !== 'closed') throw Error('请先保存或取消当前标注。');
-    // Keep the closed session readable for UI observers until replacement.
-    closed=true;
-    if (moving){
-      copied=migrateThumbnails(current.thumbnailRoot,value.thumbnailRoot);
-      migration=await proxies.migrate(value.cacheRoot);
-    }
-    const activate = (_receipt, dataLease) => {
-      const next={...configuration,...value};
-      prefs.save(value);saved=true;
-      service=start(next,dataLease);configuration=next;
-    };
-    if (changed.includes('dataRoot')) migrateData({source:current.dataRoot,target:value.dataRoot,activate});
-    else activate();
-  } catch(error) {
-    if(saved)prefs.save(previous);
-    if(closed)service=start(configuration);
-    listener?.(service.session.snapshot());
-    if(restorePlayback)await resumePlayer().catch(()=>{});
-    throw Error('尚未切换存储位置。'+error.message);
-  }
-  // Let the restored session resolve the new files before the next job starts.
-  if(migration)proxies.activate(migration);
-  listener?.(service.session.snapshot());
-  if(migration){
-    retained=retireStills(current.thumbnailRoot,rows,[],copied)+migration.old.blocked.size;
-    for(const item of migration.moved){
-      try{await migration.store.validate(migration.store.items.get(item.id));await migration.old.remove(item);}
-      catch{retained++;}
-    }
-  }
-  if(restorePlayback)await resumePlayer();
-  return {status:'applied',message:retained?'缓存已切换，旧位置有 '+retained+' 项无法安全清理，已保留。':'已切换存储位置。'};
-}
-function pathEquals(a,b){return path.resolve(a).toLowerCase()===path.resolve(b).toLowerCase();}
 const playerMethods = ['snapshot', 'memorySnapshot', 'cacheCoverageSnapshot', 'timelineFrames', 'annotationFrame', 'loopFrameAt', 'hasDrawingDraft',
   'play', 'pause', 'toggle', 'seek', 'step', 'setPlaybackRate', 'setLoopPoint', 'setLoopEnabled', 'clearLoop', 'applyLoopRange',
   'beginComment', 'chooseComment', 'editComment', 'deleteComment', 'setCommentText', 'saveComment', 'cancelComment', 'checkComment', 'refreshComments', 'setCommentsVisible', 'seekComment',
   'beginDrawing', 'confirmDrawingClear', 'cancelDrawingClear', 'confirmCommentDelete', 'setDrawingObjects', 'touchDrawing', 'setDrawingNote', 'saveDrawing', 'cancelDrawing', 'setDrawingsVisible', 'setDrawingStyles',
-  'prioritizeRecords', 'answerDecision', 'setMemoryMiB', 'setPlaybackSettings', 'setDrawingToolbar', 'clearOtherCaches', 'retry'];
+  'prioritizeRecords', 'answerDecision', 'setMemoryMiB', 'setPlaybackSettings', 'setDrawingToolbar', 'retry'];
 const player = Object.fromEntries(playerMethods.map(name => [name, (...args) => ready().session[name](...args)]));
 player.timelineTimes = () => {
   const frames = ready().session.timelineFrames();
@@ -315,7 +257,7 @@ contextBridge.exposeInMainWorld('framilo', {
           if (!error.leaseFailure || !await ipcRenderer.invoke('framilo:startup-lease', error.leaseFailure)) throw error;
         }
       }
-      linkTimer ||= setInterval(pollEagle, 4000);
+      if (!configuration.isolated) linkTimer ||= setInterval(pollEagle, 4000);
     }
     return ready().session.snapshot();
   },
@@ -345,23 +287,6 @@ contextBridge.exposeInMainWorld('framilo', {
   onClose(callback) { closeListener = callback; },
   onDrop(callback) { dropListener = callback; },
   onSameName(callback) { confirmSameName = callback; },
-  async clearVideoCaches(retainCurrent,includeProxies=false) {
-    if (changingPaths||sourceWork||closingLink) throw Error('请等待存储操作完成。');
-    const current = protectDraft();
-    const except=retainCurrent?current.session.snapshot().source?.id:null;
-    changingPaths=true;
-    try{
-      await proxies.freeze();
-      const result=await (retainCurrent?current.session.clearOtherCaches():current.clearHomeCaches(()=>park(current)));
-      if (includeProxies&&['cleared','unchanged'].includes(result.status)){
-        const before=proxies.usage();
-        await proxies.clear(except);
-        if(proxies.usage()<before){libraryListener?.();return {status:'cleared',message:'已清理视频缓存和可安全移除的代理。'};}
-      }
-      libraryListener?.();
-      return result;
-    }finally{changingPaths=false;proxies.resume();}
-  },
   onWindow(callback) { windowListener = callback; },
   onLibraryChanged(callback) { libraryListener = callback; },
   onOpenProgress(callback) { openProgressListener = callback; },
@@ -429,7 +354,7 @@ contextBridge.exposeInMainWorld('framilo', {
     const canvas = document.createElement('canvas'), lease = await ready().session.renderThumbnail(time, canvas);
     try { return lease ? canvas.toDataURL('image/jpeg', .85) : null; } finally { lease?.release(); }
   },
-  paths: () => ({ dataRoot: ready().dataRoot, cacheRoot: ready().cacheRoot }),
+  openAnnotationFolder: () => ipcRenderer.invoke('framilo:open-annotation-folder'),
   async chooseImport() { protectDraft(); const text = await ipcRenderer.invoke('framilo:choose-import'); return text === null ? null : exchangeService().inspect(text); },
   cancelImport() { exchange?.cancel(); },
   async confirmImport(token) {
@@ -444,38 +369,18 @@ contextBridge.exposeInMainWorld('framilo', {
     const library = protectDraft().library, bundle = require('./annotation-exchange.cjs').exportBundle(library, id);
     const result = await ipcRenderer.invoke('framilo:export-annotations', JSON.stringify(bundle)); return { ...result, media: bundle.media.length };
   },
-  async chooseDirectory() { const value = await ipcRenderer.invoke('framilo:choose-directory'); if (value) approvedDirectories.add(value); return value; },
-  async changeDirectory(key, restorePlayback = false) {
-    if (!storageKeys.includes(key)) throw Error('未知存储位置。');
-    if (changingPaths || sourceWork) throw Error('请等待当前存储操作完成。');
-    changingPaths = true;
-    try {
-      protectDraft();
-      const target = await ipcRenderer.invoke('framilo:choose-directory', key);
-      if (!target) return { status: 'cancelled' };
-      approvedDirectories.add(target);
-      const result = await changePaths({ [key]: target }, restorePlayback);
-      if (result.status === 'applied') libraryListener?.();
-      return result;
-    } finally { changingPaths = false; proxies.resume(); }
-  },
-  async applySettings(changes, newPaths) {
+  async applySettings(changes) {
     const current = protectDraft();
     const applied = await current.session.setPlaybackSettings(changes);
-    if (!['applied', 'ready'].includes(applied.status)) throw Error(applied.error?.message || '当前视频未能应用设置，路径尚未切换。');
+    if (!['applied', 'ready'].includes(applied.status)) throw Error(applied.error?.message || '当前视频未能应用设置。');
     if (changes.drawingsVisible !== undefined && changes.drawingsVisible !== current.session.snapshot().drawings.visible) {
       const visible = current.session.setDrawingsVisible(changes.drawingsVisible);
       if (visible.status !== 'saved') throw Error(visible.message || '圈画显示设置未保存。');
     }
-    if(!newPaths)return { status: 'applied' };
-    if(changingPaths||closingLink)throw Error('请等待当前存储操作完成。');
-    changingPaths=true;
-    try { return await changePaths(newPaths); }
-    finally { changingPaths=false;proxies.resume(); }
+    return { status: 'applied' };
   },
   windowAction: (action, value) => ipcRenderer.invoke('framilo:window', action, value),
   async close(quit = false, restorePlayer = false) {
-    if(changingPaths){if(quit)await ipcRenderer.invoke('framilo:exit-cancelled');throw Error('正在处理存储操作，完成后可退出。');}
     if (service && (service.session.hasDrawingDraft() || service.session.snapshot().comments?.draft)) {
       if (quit) await ipcRenderer.invoke('framilo:exit-cancelled');
       return { status:'cancelled' };
@@ -512,33 +417,17 @@ ipcRenderer.on('framilo:close-request', async (_, quit, returningToPlugin) => {
   if (!service) return ipcRenderer.invoke('framilo:closed');
   if (closeListener) return closeListener(quit,returningToPlugin);
 });
-let incomingOpen = 0;
 async function openVideo(file, isCurrent = () => true) {
   keepForeground(); await idled;
   if (!isCurrent() || closingLink) return { status:'superseded' };
   restoreAfterIdle = false;
   const current = ready();
   return require('./incoming-video.cjs').openIncoming(current, linkage(), file, {
-    isCurrent: () => isCurrent() && service === current && !closingLink && !changingPaths,
+    isCurrent: () => isCurrent() && service === current && !closingLink,
     confirm: details => confirmSameName?.(details) ?? false
   });
 }
-async function openRequest(file) {
-  const id = ++incomingOpen;
-  dropListener?.({ status: 'starting' });
-  try {
-    const result = await openVideo(file, () => id === incomingOpen);
-    if (result?.status === 'no-eagle-selection') {
-      if (id === incomingOpen) dropListener?.({ status:'failed', message:'请在 Eagle 中选择一个视频。' });
-      return;
-    }
-    if (id !== incomingOpen || ['cancelled', 'superseded'].includes(result?.status)) return;
-    if (result?.status !== 'ready') throw Error(result?.error?.message || '视频未能打开。');
-    dropListener?.({ status: 'ready' });
-  } catch (error) {
-    if (id === incomingOpen) dropListener?.({ status: 'failed', message: error.message });
-  }
-}
+const openRequest = require('./incoming-video.cjs').createIncomingRequest(openVideo, event => dropListener?.(event));
 ipcRenderer.on('framilo:open-request', (_event, file) => openRequest(file));
 ipcRenderer.on('framilo:window-state', (_event, state) => windowListener?.(state));
 ipcRenderer.on('framilo:host-error', (_event, message) => dropListener?.({ status: 'invalid', message }));

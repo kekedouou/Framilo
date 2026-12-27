@@ -7,13 +7,16 @@ const control = ['complete.json','owner.json','last-use.json'];
 const files = [...control,'video.mp4'];
 const invalid = () => Error('代理文件已变化或归属不明，已保留原文件。');
 const stamp = s => [s.dev,s.ino,s.size,s.mtimeMs,s.ctimeMs].join('/');
-async function digest(file) {
+async function digest(file, checkpoint) {
   const before=stamp(safePath(fs,file)), hash=crypto.createHash('sha256');
-  for await (const chunk of fs.createReadStream(file)) hash.update(chunk);
+  for await (const chunk of fs.createReadStream(file)) {
+    checkpoint?.();
+    hash.update(chunk);
+  }
   if (before!==stamp(safePath(fs,file))) throw invalid();
   return hash.digest('hex');
 }
-function openStore(cacheRoot, options) {
+function openStore(cacheRoot, options, {checkpoint} = {}) {
   const dir = path.join(cacheRoot,'framilo-proxies-v1',options.sign('namespace').slice(0,16));
   const items = new Map(), blocked = new Set();
   function inspect(folder,id,checkName=true) {
@@ -36,6 +39,7 @@ function openStore(cacheRoot, options) {
   if (fs.existsSync(dir)) {
     safePath(fs,dir,true);
     for (const name of fs.readdirSync(dir)) {
+      checkpoint?.();
       const match=/^([a-f0-9-]{36})-[a-f0-9]{32}$/.exec(name);
       if (!match) continue;
       const id=match[1];
@@ -51,8 +55,9 @@ function openStore(cacheRoot, options) {
     try { return item.stamp===stamp(safePath(fs,item.filePath)) ? item : null; } catch { return null; }
   }
   async function validate(item) {
+    checkpoint?.();
     const current=inspect(item.folder,item.id);
-    if (item.name!==current.name || item.stamp!==current.stamp || await digest(current.filePath)!==current.meta.sha256) throw invalid();
+    if (item.name!==current.name || item.stamp!==current.stamp || await digest(current.filePath,checkpoint)!==current.meta.sha256) throw invalid();
     const checked=inspect(item.folder,item.id);
     if (checked.stamp!==current.stamp) throw invalid();
     return checked;
@@ -80,6 +85,8 @@ function openStore(cacheRoot, options) {
     if (items.get(item.id)!==item) throw invalid();
     const before=inspect(item.folder,item.id);
     if (before.stamp!==item.stamp) throw invalid();
+    // A cooperative uninstall budget may interrupt a hash, never a confirmed deletion.
+    checkpoint?.();
     for(const name of files.slice().reverse()) fs.unlinkSync(path.join(item.folder,name));
     fs.rmdirSync(item.folder);items.delete(item.id);
   }

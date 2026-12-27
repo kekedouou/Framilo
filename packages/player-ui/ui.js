@@ -378,20 +378,11 @@
     });
     if (el.proxyGenerate) on(el.proxyGenerate, 'click', () => { if (!el.proxyGenerate.disabled && session?.startProxy) invoke(() => session.startProxy()); });
     if (el.proxyCancel) on(el.proxyCancel, 'click', () => { if (!el.proxyCancel.disabled && session?.cancelProxy) invoke(() => session.cancelProxy()); });
-    on(el.cacheClearOther, 'click', async () => {
+    if(!standalone)on(el.cacheClearOther, 'click', async () => {
       if (el.cacheClearOther.disabled || !session || typeof session.clearOtherCaches !== 'function') return;
       const active = session; cleaning = true;
       if(!standalone)settingsMessage(el.cacheClearStatus, '正在清理，保留当前及正在使用的缓存…',true);
       updateMemorySettings();
-      if(standalone){
-        try{
-          const result=await standalone.clearCaches();
-          standalone.notify(result.status==='superseded'?'缓存清理已被视频切换或关闭中断。':result.message||'视频缓存已清理。');
-        }
-        catch(failure){standalone.report(failure);}
-        finally{cleaning=false;if(session===active)updateMemorySettings();}
-        return;
-      }
       try { if(typeof win.requestAnimationFrame==='function')await new Promise(resolve=>win.requestAnimationFrame(resolve));const result = await active.clearOtherCaches(); if (session !== active) return;
         settingsMessage(el.cacheClearStatus, result.status === 'superseded' ? '操作已被素材切换或关闭替代。' : result.message ? result.message :
           '已清除' + result.cleared + '个缓存，释放' + (result.freedBytes / 1048576).toFixed(1) + ' MB；当前及正在使用的缓存保留。');
@@ -905,7 +896,7 @@
       const handover=state.state==='preparing'&&state.progress?.stage==='handover'&&state.progress.message;
       const empty=state.state==='empty'&&state.progress?.message;
       set(el.notice,'hidden',!previewChoice&&(interactive()||!!(state.playback&&Number.isSafeInteger(state.playback.frameId))));
-      set(el.notice,'textContent',empty||handover||(state.state==='closing'?'正在关闭…':preparing?'正在准备视频…':state.state==='error'?'视频未就绪':'在 Eagle 中单选 MP4 后打开插件'));
+      set(el.notice,'textContent',empty||handover||(state.state==='closing'?'正在关闭…':preparing?'正在准备视频…':state.state==='error'?'视频未就绪':standalone?'请选择本地视频':'在 Eagle 中单选 MP4 后打开插件'));
     }
     function update(snapshot) {
       if (closingSurface) {

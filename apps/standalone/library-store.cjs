@@ -57,20 +57,38 @@ function keptInGallery(row) {
       ? row.records.some(note => !note.deleted && note.objects.length && !note.id.startsWith('eagle-drawing-'))
       : !row.eagleSource && liveNotes(row));
 }
-function createLibraryStore({ root, io = fs, opened = new Set(), proxies } = {}) {
+function verifyDirectory(io, root, binding) {
+  const stat = safePath(io, root, true);
+  if (binding) {
+    const {dev, ino} = io.lstatSync(root,{bigint:true});
+    if (!equalPath(path.resolve(root), path.resolve(binding.dataRoot)) ||
+        String(dev) !== binding.volume || String(ino) !== binding.directoryId)
+      throw Error('标注目录身份已变化，请核对原磁盘后重试。');
+  }
+  return stat;
+}
+function createLibraryStore({ root, io = fs, opened = new Set(), proxies, binding } = {}) {
   if (typeof root !== 'string' || !path.isAbsolute(root)) throw Error('数据根目录必须是绝对路径。');
-  root = path.resolve(root); ensureRoot(io, root);
+  root = path.resolve(root);
+  if (binding) verifyDirectory(io, root, binding);
+  else ensureRoot(io, root);
+  let initializing = binding?.initializing === true;
   const file = path.join(root, 'library.json'), lock = path.join(root, 'library.lock');
-  const initial = { format: contract.FORMAT, version: contract.VERSION, id: uuid(), revision: 0, media: [], categories: [], lastOpened: null };
+  const initial = { format: contract.FORMAT, version: contract.VERSION, id: binding?.libraryId || uuid(), revision: 0, media: [], categories: [], lastOpened: null };
   let pendingRelease = null;
   function releaseWrites() { if (pendingRelease) { pendingRelease(); pendingRelease = null; } }
   function snapshot() {
-    safePath(io, root, true);
+    verifyDirectory(io, root, binding);
     let stat;
-    try { stat = safePath(io, file); } catch (error) { if (error.code === 'ENOENT') return contract.clone(initial); throw error; }
+    try { stat = safePath(io, file); } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      if (binding && !initializing) throw Error('原标注索引缺失，未创建替代库。');
+      return contract.clone(initial);
+    }
     if (stat.size > contract.MAX_BYTES) throw Error('索引超过8MiB容量，原件保留。');
     let value;
     try { value = JSON.parse(io.readFileSync(file, 'utf8')); } catch (_) { throw Error('标注索引损坏，原件保留，未覆盖。'); }
+    if (binding && value?.id !== binding.libraryId) throw Error('标注库身份已变化，未操作替代库。');
     return contract.clone(contract.document(value));
   }
   function gallery(state = snapshot()) {
@@ -86,7 +104,7 @@ function createLibraryStore({ root, io = fs, opened = new Set(), proxies } = {})
   }
   function mutate(change) {
     releaseWrites();
-    safePath(io, root, true);
+    verifyDirectory(io, root, binding);
     let release = null, temporary = null, fd, published = false, failure = null;
     try {
       release = require('./write-lease.cjs').acquire({ root, io });
@@ -97,7 +115,15 @@ function createLibraryStore({ root, io = fs, opened = new Set(), proxies } = {})
       fd = io.openSync(temporary, 'wx'); io.writeFileSync(fd, bytes); io.fsyncSync(fd); io.closeSync(fd); fd = undefined;
       safePath(io, temporary);
       if (crypto.createHash('sha256').update(io.readFileSync(temporary)).digest('hex') !== token) throw Error('写入读回不一致，未切换索引。');
-      if (io.existsSync(file)) safePath(io, file);
+      if (binding) {
+        verifyDirectory(io, root, binding);
+        if (initializing) {
+          if (io.existsSync(file)) throw Error('标注索引已变化，未覆盖。');
+        } else {
+          const latest = snapshot();
+          if (latest.revision !== state.revision - 1) throw Error('标注库已更新，请重新打开。');
+        }
+      } else if (io.existsSync(file)) safePath(io, file);
       io.renameSync(temporary, file); temporary = null; published = true;
       try {
         const readback = snapshot();
@@ -508,6 +534,7 @@ function createLibraryStore({ root, io = fs, opened = new Set(), proxies } = {})
   }
   snapshot();
   if (!io.existsSync(file)) mutate(() => {});
+  initializing = false;
   function rememberDuration(id, duration) {
     if (!Number.isFinite(duration) || duration <= 0 || media(snapshot(), id).duration === duration) return;
     mutate(state => { media(state, id).duration = duration; });
@@ -564,4 +591,4 @@ function createLibraryStore({ root, io = fs, opened = new Set(), proxies } = {})
   }
   return Object.freeze({ root, snapshot, gallery, dropTransient, register, inspectSource: async file => (await inspectFile(file)).source, verifiedHash, openRegistered, relink, locate, refreshAvailability, saveRecord, deleteRecord, applyEagleRecord, markEagleSource, importEagleDrawings, restoreEagleSync, drawingDocument, saveDrawings, organize, createCategory, renameCategory, removeCategory, rememberDuration, removeVideo, importMedia, importWithPaths, clearMissingRecords, releaseWrites });
 }
-module.exports = { createLibraryStore, fingerprint, safePath, ensureRoot };
+module.exports = { createLibraryStore, fingerprint, safePath, ensureRoot, verifyDirectory };

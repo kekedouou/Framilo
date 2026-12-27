@@ -6,8 +6,8 @@
     dialog.setAttribute('aria-label', '设置');
     const exit = make('button', 'fm-icon fm-close-settings'); exit.setAttribute('aria-label', '关闭设置'); exit.innerHTML = window.EVAIcons.svg('close');
     const apply = make('button', '', '应用'), discard = make('button', '', '放弃修改'); discard.hidden = true; actions.append(discard, apply); dialog.append(exit, tabs, body, actions); document.body.append(dialog);
-    let selected = 'storage', draft, baseline, paths, baselinePaths, busy = false;
-    function dirty() { return JSON.stringify(draft) !== JSON.stringify(baseline) || JSON.stringify(paths) !== JSON.stringify(baselinePaths); }
+    let selected = 'playback', draft, baseline, busy = false;
+    function dirty() { return JSON.stringify(draft) !== JSON.stringify(baseline); }
     function leave() { if (busy) return; if (dirty()) { discard.hidden = false; report('设置尚未应用，可点击应用或放弃修改。'); } else dialog.close(); }
     exit.onclick = leave; dialog.addEventListener('cancel', event => { event.preventDefault(); leave(); });
     discard.onclick = () => { report(null); dialog.close(); };
@@ -24,16 +24,12 @@
     }
     function checkbox(label, key, fixed = false) { const row = make('label', 'fm-settings-row', label), input = make('input'); input.type = 'checkbox'; input.checked = draft[key]; input.disabled = fixed; input.dataset.fixed = String(fixed); input.onchange = () => { draft[key] = input.checked; }; row.append(input); body.append(row); }
     const tabButtons = new Map();
-    for (const [id, label] of [['playback', '播放与显示'], ['annotations', '标注'], ['storage', '存储'], ['advanced', '高级']]) {
+    for (const [id, label] of [['playback', '播放与显示'], ['annotations', '标注'], ['advanced', '高级']]) {
       const button = make('button', '', label); button.type = 'button'; button.onclick = () => { selected = id; render(); }; tabs.append(button); tabButtons.set(id, button);
     }
     function render() {
       body.replaceChildren();
       for (const [id, button] of tabButtons) button.setAttribute('aria-selected', String(selected === id));
-      if (selected === 'storage') for (const [key, label] of [['dataRoot', '标注数据'], ['cacheRoot', '媒体缓存']]) {
-        body.append(make('div', '', label)); const button = make('button', 'fm-path', paths[key]); button.setAttribute('aria-label', label + '保存路径');
-        button.onclick = async () => { try { const value = await host.chooseDirectory(); if (value) { paths[key] = value; render(); } } catch (e) { report(e); } }; body.append(button);
-      }
       if (selected === 'playback') {
         select('画质', 'previewQuality', ['720p', '1080p', '1440p', '2160p'].map(x => [x, x])); checkbox('提前解压', 'forwardPredecode', true);
       }
@@ -46,14 +42,13 @@
         select('滚轮灵敏度', 'wheelFrames', [1, 2, 5, 10].map(x => [x, x + ' 帧']));
         select('倍速步长', 'rateStep', [.1, .2, .25, .5].map(x => [x, x + '×'])); checkbox('GPU 加速', 'gpuAcceleration');
         select('视频缓存内存上限', 'ramMiB', [512, 1024, 2048, 3072, 4096, 5120, 6144, 7168, 8192, 9216, 10240].filter(n => n * 1024 ** 2 <= host.player.snapshot().memorySettings.totalRamBytes).map(x => [x, x === 512 ? '512 MB' : x / 1024 + ' GB']));
-        const clear = make('button', 'fm-exchange-entry', '清除其他视频缓存'); clear.onclick = async () => { try { const result = await host.player.clearOtherCaches(); if (result.status !== 'cleared') throw Error('缓存清理未完成，请在视频就绪后重试。'); report(null); clear.textContent = '其他视频缓存已清理'; } catch (e) { report(e); } }; body.append(clear);
       }
     }
     apply.onclick = async () => {
       if (busy) return; busy = true;
-      const submitted = { ...draft }, submittedPaths = { ...paths };
+      const submitted = { ...draft };
       const controls = [...dialog.querySelectorAll('button,input,select')]; controls.forEach(control => { control.disabled = true; });
-      try { const result = await host.applySettings(submitted, submittedPaths); if (result.status !== 'applied' && result.status !== 'ready') throw Error('设置未完成，请检查当前视频状态。'); baseline = submitted; baselinePaths = submittedPaths; discard.hidden = true; report(null); await onApplied(); }
+      try { const result = await host.applySettings(submitted); if (result.status !== 'applied' && result.status !== 'ready') throw Error('设置未完成，请检查当前视频状态。'); baseline = submitted; discard.hidden = true; report(null); await onApplied(); }
       catch (e) { report(e); } finally { busy = false; controls.forEach(control => { control.disabled = control.dataset.fixed === 'true'; }); }
     };
     return { show() {
@@ -61,7 +56,7 @@
       baseline = { ramMiB: state.memorySettings.ramMiB, previewQuality: state.previewQuality, forwardPredecode: state.forwardPredecode,
         gpuAcceleration: state.gpuAcceleration, wheelFrames: state.interactionSettings.wheelFrames, rateStep: state.interactionSettings.rateStep, drawingFadeSeconds: state.interactionSettings.drawingFadeSeconds,
         drawingToolbar: state.interactionSettings.drawingToolbar, drawingsVisible: state.drawings?.visible !== false };
-      draft = { ...baseline }; baselinePaths = host.paths(); paths = { ...baselinePaths }; discard.hidden = true; render(); dialog.showModal();
+      draft = { ...baseline }; discard.hidden = true; render(); dialog.showModal();
     } };
   }
   window.FramiloSettings = { create };

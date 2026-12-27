@@ -15,7 +15,7 @@
 <header><a href="./" class="home"><img src="icon.svg" width="27" height="27" alt="">Framilo</a><a href="./#try">体验样片</a></header>
 <main>
   <div class="intro">
-    <p>独立版 1.0.0　·　Windows x64</p>
+    <p>独立版 1.0.1　·　Windows x64</p>
     <h1>从一帧开始</h1>
     <p>打开本地视频，找出动作转折的瞬间。<br>画个圈，留一句话，随时回到这一帧。</p>
   </div>
@@ -27,14 +27,14 @@
   <article>
     <section id="install">
       <h2>安装与升级</h2>
-      <p>首版免费，可用于个人和商业工作。安装包适用于 Windows x64，安装和本地播放无需联网或注册账号。</p>
-      <p class="access"><a href="https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0">下载独立版，查看 SHA-256、媒体工具和对应源码</a></p>
+      <p>免费，可用于个人和商业工作。安装包适用于 Windows x64，安装和本地播放无需联网或注册账号。</p>
+      <p class="access"><a href="https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.1">下载独立版，查看 SHA-256、媒体工具和对应源码</a></p>
       <ol>
-        <li>核对文件名 <code>Framilo-1.0.0-win-x64-Setup.exe</code>。在下载目录打开 PowerShell，运行下方命令，将结果与同一版本发行页的 SHA-256 逐字核对。</li>
-        <li>首版未做数字签名，Windows 可能提示发布者未知。校验值只能核对文件内容。来源不明、校验不符或系统阻止运行时请停止安装，保留系统防护。</li>
-        <li>核对通过后按向导选择本机目录安装。升级前先<a href="#backup">备份资料</a>，从系统托盘退出 Framilo，再运行新版安装包覆盖安装。</li>
+        <li>核对文件名 <code>Framilo-1.0.1-win-x64-Setup.exe</code>。在下载目录打开 PowerShell，运行下方命令，将结果与同一版本发行页的 SHA-256 逐字核对。</li>
+        <li>安装包未做数字签名，Windows 可能提示发布者未知。校验值只能核对文件内容。来源不明、校验不符或系统阻止运行时请停止安装，保留系统防护。</li>
+        <li>首次安装时选择程序位置。从 1.0.0 升级时，先<a href="#backup">备份资料</a>并从托盘退出，再运行新安装包，点击「立即升级」。升级沿用原位置，请勿先卸载旧版。</li>
       </ol>
-      <pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '.\Framilo-1.0.0-win-x64-Setup.exe'</code></pre>
+      <pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '.\Framilo-1.0.1-win-x64-Setup.exe'</code></pre>
       <p class="minor">参考 <a href="https://learn.microsoft.com/zh-cn/powershell/module/microsoft.powershell.utility/get-filehash">Microsoft 文件校验文档</a>及 <a href="https://learn.microsoft.com/zh-cn/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/">Windows 下载保护说明</a>。</p>
     </section>
     <section id="first">
@@ -66,8 +66,8 @@
     </section>
     <section id="backup">
       <h2>备份与恢复</h2>
-      <p>先从设置中的存储选项记下标注数据和缓存位置。重要标注可通过「高级」中的「标注导入与导出」导出单个视频或全部标注。</p>
-      <p>完整备份时，从系统托盘退出，另存 <code>%LOCALAPPDATA%\Framilo</code> 和另选的标注目录。单独保留原视频、旧安装包和校验值。标注包不含原片。</p>
+      <p>在 1.0.1 的「设置 → 高级 → 标注导入与导出」中点击「打开标注文件夹」，记下实际目录。也可以导出单个视频或全部标注。仍在使用 1.0.0 时，请从旧版的存储设置查看目录。</p>
+      <p>完整备份时，从系统托盘退出，另存 <code>%LOCALAPPDATA%\Framilo</code> 和实际标注目录。单独保留原视频、旧安装包和校验值。标注包不含原片。</p>
       <p>在另一台电脑恢复标注时，先准备原片，再导入标注包，检查关联结果。找不到原片时，按提示重新定位，并抽查文字、圈画和对应帧。</p>
       <p>升级出现异常时，先退出并另存现状，尝试同版本修复。请勿用旧版直接打开唯一一份新版资料。需要降级时，先用副本验证旧版和对应备份的兼容性。</p>
     </section>
@@ -76,21 +76,22 @@
       <details><summary>为什么网页样片没有声音？</summary><p>演示使用四段静音样片。网页不读取本机文件，也不会生成桌面代理。标注和偏好只在当前页面有效，刷新即重置。</p></details>
       <details><summary>为什么关闭窗口后程序还在？</summary><p>默认保留在系统托盘，便于继续上次的工作。安装更新、备份或彻底退出时，请使用托盘里的退出操作。</p></details>
       <details><summary>拖动 4K 视频需要等一下，怎么办？</summary><p>首次远跳、长片或设备负载较高时，定位需要解码多帧。可以先生成代理，再回看目标片段。松开后请等目标帧稳定再标注。</p></details>
-      <details><summary>如何释放缓存空间？</summary><p>在设置的存储选项中清除视频缓存。默认保留已生成的代理，需要同时删除时再勾选。不要直接删除标注目录。</p></details>
+      <details><summary>如何释放代理占用的空间？</summary><p>在视频封面按住右键，向上移动后松开，按提示删除该视频的代理。仅关闭代理预览会保留文件。请勿手动删除标注目录。</p></details>
       <details><summary>在哪里反馈问题？</summary><p>可在 <a href="https://github.com/kekedouou/Framilo/issues">GitHub Issues</a> 说明版本、系统、视频编码和复现步骤。请先遮去用户名、文件路径和作品内容，不要附上整份标注包。</p></details>
     </section>
     <section id="version">
-      <h2>1.0.0 更新说明</h2>
-      <p>Windows 独立版首发。打开本地视频即可逐帧观察、变速和循环。文字与圈画关联原帧，支持记录侧栏、收藏分类和标注包交换。</p>
-      <p>提供原片与代理预览、帧缓存提示、明暗主题和托盘恢复。首版采用手动下载更新。</p>
+      <h2>1.0.1 更新说明</h2>
+      <p>安装窗口采用冰蓝极光背景，选址、安装进度和完成提示都在同一窗口。升级保留原有资料位置。再次运行同一安装包可检查并修复程序文件。</p>
+      <p>视频列表为空时，可把视频拖到中央，或点击「打开视频」。高级设置移除了存储面板，标注目录可从「标注导入与导出」打开。</p>
+      <p>1.0.1 的正常卸载会保留标注、圈画及必要关联，并清理设置、历史、收藏和可确认的缓存。换安装位置前请先备份。旧版卸载程序和第三方强制清理不适用这项保护。</p>
       <h3>已知限制</h3>
       <p>部分无代理的 4K HEVC 视频在首次大幅往返时可能断续。冷启动后第一次拖动或远跳也可能短暂等待。播放效果受视频编码、设备和负载影响。个别中文输入法的候选框可能短时残留。</p>
     </section>
     <section id="privacy">
       <h2>隐私与许可</h2>
-      <p>独立版将标注、缩略图、偏好和缓存保存在本机。标注包可能包含原视频路径、文件名和文字内容，分享前请先检查。清理缓存无法替代删除标注。</p>
+      <p>独立版将标注、缩略图、偏好和缓存保存在本机。标注包可能包含原视频路径、文件名和文字内容，分享前请先检查。删除视频代理不会删除标注。</p>
       <p>官网演示不上传视频或标注，页面内没有第三方统计脚本。访问托管页面和外部链接时，相关服务会接收正常网络请求。参阅 <a href="https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隐私声明</a>。</p>
-      <p>首版软件可免费用于个人和商业工作。自有源码供查阅，暂未选用开源许可证，公开查阅不另行授予再利用或再发行权。第三方组件和演示素材分别遵循各自许可。</p>
+      <p>软件可免费用于个人和商业工作。自有源码供查阅，暂未选用开源许可证，公开查阅不另行授予再利用或再发行权。第三方组件和演示素材分别遵循各自许可。</p>
       <p>Electron、FFmpeg、ffprobe 和 FilmCraft 等组件的说明见随附许可及第三方声明。示例画面来自 © Blender Foundation 的 <a href="https://studio.blender.org/charge">Charge</a>，经截取和缩放，按 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 使用。</p>
     </section>
   </article>

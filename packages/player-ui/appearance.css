@@ -26,11 +26,14 @@ body[data-glass=light] .shell-setting-row :is(input[type=checkbox],#drawingFadeS
 @media(forced-colors:active){body[data-glass=light] .shell-setting-row input[type=checkbox]{appearance:auto}body[data-glass=light] .shell-setting-row input[type=checkbox]::after{display:none}}
 /* The standalone rail is mounted outside the player workspace. */
 .framilo-standalone .fm-shell-controls{--rail-width:50px;--rail-material:rgba(23,25,28,.58)}
-/* Match the player's transport popovers to the rail, including its material over video. */
-body[data-glass=dark] :is(.fm-shell-controls .fm-shared-dock,.fm-corner .fm-adjust){
- background:rgba(23,25,28,.66);backdrop-filter:blur(6px);border:1px solid #e0eaff12;
+/* Use the rail's glass for transport controls and every settings level over video. */
+body[data-glass=dark] :is(.fm-shell-controls .fm-shared-dock,.fm-corner .fm-adjust),
+body[data-glass=dark][data-framilo-view=player] .fm-shell-controls :is(.shell-settings,.shell-settings-level){
+ background:rgba(23,25,28,.66);backdrop-filter:blur(6px);
 }
+body[data-glass=dark] :is(.fm-shell-controls .fm-shared-dock,.fm-corner .fm-adjust){border:1px solid #e0eaff12}
 body[data-glass=dark][data-framilo-view=home] .fm-shell-controls .fm-shared-dock{background:#24272bcc}
+body[data-glass=dark][data-framilo-view=home] .fm-shell-controls :is(.shell-settings,.shell-settings-level){backdrop-filter:blur(8px) saturate(.16)}
 body[data-glass=light] .framilo-management,body[data-glass=light] .fm-shell-controls{color-scheme:light}
 .shell-appearance{display:flex;align-items:center;gap:3px;padding:8px 9px;min-height:38px;box-sizing:border-box}
 .shell-appearance>span{margin-right:auto}

@@ -22,7 +22,7 @@
     }
   };
   const notify = window.FramiloManagement.createNotice();
-  let management, ui, opening, switchingView = false, cleaningCaches = false;
+  let management, ui, opening, switchingView = false;
   const loading = document.createElement('section'); loading.className = 'fm-opening'; loading.hidden = true; loading.setAttribute('role', 'status');
   const loadingText = document.createElement('p'), loadingBar = document.createElement('progress'); loadingBar.max = 1; loading.append(loadingText, loadingBar); document.body.append(loading);
   function progress(value) {
@@ -94,7 +94,6 @@
     } catch (error) { report(error); }
   }
   async function switchView() {
-    if (cleaningCaches) return;
     if (switchingView || !canLeave()) {
       if (!canLeave()) draftBlocked();
       return;
@@ -133,15 +132,6 @@
         mount: controls, switchView, appearance,
         isPlayerActive,
         notify, report,
-        async clearCaches() {
-          const confirmed=await window.FramiloConfirm('清除视频缓存？',isPlayerActive()?
-            '保留当前视频、标注和持久缩略图。等待已确认的生成完成，停止自动生成。':
-            '保留标注和持久缩略图。等待已确认的生成完成，停止自动生成。','清除','同时删除已保留的代理');
-          if(!confirmed)return {status:'cancelled',message:'已取消清理。'};
-          cleaningCaches = true;
-          try { return await host.clearVideoCaches(isPlayerActive(),confirmed.checked); }
-          finally { cleaningCaches = false; }
-        },
         category: event => management?.toggleCategories(event),
         categoryDrop: event => management?.revealDrop(event),
         onSettingsOpen: () => {
@@ -159,16 +149,6 @@
         },
         exchange: () => management?.showExchange(),
         occupied: () => document.querySelector('.fm-records:not([hidden])')?.clientWidth || 0,
-        paths: () => host.paths(),
-        async choose(key) {
-          if (cleaningCaches) return;
-          try {
-            if(key==='cacheRoot'&&!await window.FramiloConfirm('更换缓存位置？',
-              '自动任务将停止，当前已确认的代理完成后，与其他代理、缩略图一起迁移。切换并验证后会清理安全的旧副本，排队任务在新位置继续，临时帧按需重建。','选择目录'))return;
-            const result = await host.changeDirectory(key, document.body.dataset.framiloView === 'player');
-            if (result.status === 'applied') { ui.closeSettings(); await management.refresh(); if(result.message)notify(result.message); }
-          } catch (error) { report(error); }
-        }
       },
       externalRecords: {
         visible: () => management?.root.dataset.records === 'true',
@@ -216,7 +196,7 @@
         if (workspace.dataset.records === String(visible)) return;
         window.dispatchEvent(new CustomEvent('framilo-records-change', { detail: visible }));
       },
-      choose: () => opened(() => host.chooseVideo()),
+      choose: () => opening.open(() => host.chooseVideo(), { picker:true }),
       open: (id, time, ordinal) => opened(() => host.openMedia(id, time, ordinal)),
       async seek(id, note) {
         if (!canLeave() || host.player.snapshot().source?.id !== id) return;
@@ -235,17 +215,19 @@
       }
     });
     management.bindCategoryGesture(document.querySelector('.fm-shared-dock [aria-label="分类"]'));
-    opening = window.FramiloOpenFlow.create({ showPlayer, restoreHome: showHome, report, progress, canLeave, draftBlocked });
-    host.onOpenProgress(value => { if (value && !isPlayerActive()) showPlayer(); progress(value); });
+    const incoming = window.FramiloOpenFlow.createIncomingProgress(progress);
+    opening = window.FramiloOpenFlow.create({ showPlayer, restoreHome: showHome, report, progress:incoming.update, canLeave, draftBlocked });
+    host.onOpenProgress(value => { if (value && !isPlayerActive()) showPlayer(); incoming.update(value); });
     host.onLibraryChanged(refreshRecords);
     const sameName = window.FramiloSameName.create();
     host.onSameName(details => sameName.show(details));
     host.onClose(close);
     let incomingFromPlayer = false;
     host.onDrop(({ status, message }) => {
-      if (status === 'starting') { sameName.cancel(); incomingFromPlayer = isPlayerActive(); progress({ message: '正在打开视频…' }); return; }
-      if (status === 'invalid') { progress(null); notify(message, true); return; }
-      progress(null);
+      incoming.event(status);
+      if (status === 'starting') { sameName.cancel(); incomingFromPlayer = isPlayerActive(); return; }
+      if (status === 'invalid') { notify(message, true); return; }
+      if (status === 'cancelled') return;
       if (status === 'ready') showPlayer();
       else {
         notify(message, true);
@@ -267,6 +249,7 @@
     await showHome();
     performance.mark('framilo-home-ready');
     window.framiloReady = true;
-    await host.uiReady();
+    const warning = await host.uiReady();
+    if (warning) notify(warning, true);
   } catch (e) { report(e); host.uiFailed().catch(() => {}); }
 })();

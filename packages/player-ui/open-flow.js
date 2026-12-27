@@ -1,14 +1,31 @@
 (function (root, factory) { const api = factory(); if (typeof module === 'object') module.exports = api; if (typeof window === 'object') window.FramiloOpenFlow = api; })(this, function () {
   'use strict';
+  // A drop owns its wait from file resolution through the last open event.
+  // Earlier service requests can finish while the next prompt is on screen.
+  function createIncomingProgress(progress) {
+    let pending=false;
+    return {
+      event(status) {
+        if (status==='invalid') return; // unrelated validation / Eagle notice
+        pending=status==='starting';
+        progress(pending ? {message:'正在打开视频…'} : null);
+      },
+      update(value) { if (value || !pending) progress(value); }
+    };
+  }
   function canLeavePlayer(state) { return !state?.comments?.draft && !state?.drawings?.draft; }
   function create({ showPlayer, restoreHome, report, progress, canLeave = () => true,
     draftBlocked = () => report(Error('请先保存或取消当前标注。')) }) {
     let serial = 0, active = false;
-    return { update(value) { if (active && value) progress(value); }, async open(request) {
+    return { update(value) { if (active && value) progress(value); }, async open(request, { picker = false } = {}) {
       if (!canLeave()) { draftBlocked(); return { status: 'cancelled' }; }
-      const version = ++serial; active = true; report(null); showPlayer(); progress({ message: '正在打开视频…' });
+      const version = ++serial; active = true; report(null);
+      // A native picker can be cancelled without ever starting video I/O.
+      if (!picker) { showPlayer(); progress({ message: '正在打开视频…' }); }
       try {
         const result = await request(); if (version !== serial) return result;
+        if (picker && result?.status === 'ready') showPlayer();
+        if (picker && result?.status === 'cancelled') return result;
         if (result?.status !== 'ready') { if (canLeave()) await restoreHome(); if (!['cancelled', 'superseded', 'missing'].includes(result?.status)) report(Error(result?.error?.message || result?.message || '视频未能打开。')); }
         return result;
       } catch (error) { if (version === serial) { if (canLeave()) await restoreHome(); report(error); } }
@@ -65,5 +82,5 @@
       }, Math.max(0, 10000 - (now() - started)));
     };
   }
-  return { create, canLeavePlayer, proxyDeadline, createPreviewSelection };
+  return { create, canLeavePlayer, proxyDeadline, createPreviewSelection, createIncomingProgress };
 });

@@ -49,4 +49,4 @@ function createPlaybackCheckpoint(profile) {
   return { read, remember, forget };
 }
 
-module.exports = { createPlaybackCheckpoint };
+module.exports = { createPlaybackCheckpoint, valid };

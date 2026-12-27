@@ -839,16 +839,50 @@
         grid.append(card);
       }
     }
-    function populateGallery(gallery, rows) {
-      if (!rows.length) {
-        const empty = make('div', 'fm-empty'); const button = make('button', '', view === 'all' ? '打开视频' : '暂无视频'); button.disabled = view !== 'all'; button.onclick = choose; empty.append(button); gallery.append(empty); return;
+    function populateGallery(target, rows) {
+      delete root.dataset.fileOver;
+      if (rows.length) return coverGrid(target, rows);
+      if (view !== 'all' || state.media.length) {
+        target.append(make('div','fm-empty','暂无视频'));
+        return;
       }
-      coverGrid(gallery, rows);
+      const welcome = make('div','fm-first-video');
+      const mark = make('div','fm-first-mark');
+      mark.setAttribute('aria-hidden','true');
+      mark.innerHTML = '<svg viewBox="0 0 180 73" fill="currentColor">' +
+        '<path opacity=".08" d="M13 15H31V45H13Z M149 15H167V45H149Z"/>' +
+        '<path opacity=".18" d="M34 15H59V45H34Z M121 15H146V45H121Z"/>' +
+        '<path opacity=".32" d="M62 15h56v30H62Z"/><path d="M85 21v18l14-9Z"/>' +
+        '<path fill="none" stroke="currentColor" opacity=".47" d="M12 53.5h156M18 53v5m12-5v3m12-3v3m12-3v5m12-5v3m12-3v3m24-3v3m12-3v3m12-3v5m12-5v3m12-3v3m12-3v5"/>' +
+        '<path d="M86 50h8l-3.5 5v9h-1v-9Z"/></svg>';
+      const prompt = make('div','fm-first-prompt');
+      const action = make('button','fm-first-open','点击打开');
+      action.type = 'button';
+      action.setAttribute('aria-label','点击打开视频');
+      action.onclick = choose;
+      prompt.append(make('span','','将视频拖到这里，或'),action);
+      welcome.append(mark,prompt,make('div','fm-first-drop','松开以打开视频'));
+      target.append(welcome);
     }
+    // Only reflect external drag state here. Preload owns file validation and opening.
+    const clearDrop = () => { delete root.dataset.fileOver; };
+    window.addEventListener?.('dragover', event => {
+      const types = event.dataTransfer?.types;
+      if (isHome() && view === 'all' && state?.media.length === 0 && types?.includes('Files') &&
+          !types.includes('application/x-framilo-media')) root.dataset.fileOver = 'true';
+    });
+    window.addEventListener?.('dragleave', event => { if (!event.relatedTarget) clearDrop(); });
+    for (const type of ['drop','dragend','blur']) window.addEventListener?.(type,clearDrop);
     let refreshVersion = 0;
     async function refresh(checkAvailability = false) {
       const version = ++refreshVersion;
-      const next = await (checkAvailability || !host.library ? host.refreshLibrary() : host.library());
+      let next;
+      try { next = await (checkAvailability || !host.library ? host.refreshLibrary() : host.library()); }
+      catch (error) {
+        if (version !== refreshVersion) return;
+        if (!state?.media.length) { gallery.replaceChildren(); galleryKey = null; state = null; }
+        throw error;
+      }
       if (version !== refreshVersion) return;
       state = next;
       render();

@@ -12,12 +12,14 @@ async function registerForOpen(library, session, file, options) {
 }
 function createHostService(options) {
   const { dataRoot } = options;
-  require('./library-store.cjs').ensureRoot(require('fs'), dataRoot);
+  const storage = require('./library-store.cjs');
+  if (options.binding) storage.verifyDirectory(require('fs'), dataRoot, options.binding);
+  else storage.ensureRoot(require('fs'), dataRoot);
   const dataLease = options.dataLease || require('./write-lease.cjs').acquire({ root: dataRoot, name: 'session' });
   try { return buildService({ ...options, dataLease }); } catch (error) { dataLease(); throw error; }
 }
-function buildService({ proxies, playbackOptions, dataRoot, cacheRoot, thumbnailRoot, tools, canvas, onChange, dataLease, opened, onMetadata, onOpenProgress = () => {} }) {
-  const library = createLibraryStore({ root: dataRoot, opened, proxies });
+function buildService({ proxies, playbackOptions, binding, dataRoot, cacheRoot, thumbnailRoot, tools, canvas, onChange, dataLease, opened, onMetadata, onOpenProgress = () => {} }) {
+  const library = createLibraryStore({ root: dataRoot, opened, proxies, binding });
   const previews = require('./media-previews.cjs').createMediaPreviews({
     library, thumbnailRoot, ffmpeg: tools.ffmpeg, ffprobe: tools.ffprobe, onMetadata,
     currentFrames(row) {

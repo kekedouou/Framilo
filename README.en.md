@@ -3,7 +3,7 @@
 <p align="center">Study motion frame by frame. Keep your notes on the shot.<br>A Windows video reference player for animators, VFX artists and editors.</p>
 <p align="center">
   <a href="README.md">简体中文</a> ·
-  <a href="https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0"><b>Download for Windows</b></a> ·
+  <a href="https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.1"><b>Download for Windows</b></a> ·
   <a href="https://kekedouou.github.io/Framilo/">Website</a> ·
   <a href="https://kekedouou.github.io/Framilo/#try">Try it online</a> ·
   <a href="https://kekedouou.github.io/Framilo/guide.html">Guide in Chinese</a>
@@ -13,7 +13,7 @@
 
 The shot lasts two seconds. The character looks up and a helmet spins away. With Framilo, “when does it come loose?” and “how does it turn?” can be two separate notes, each pinned to the frame that answers it.
 
-**Windows x64 · 1.0.0 · Free for personal and commercial use.** Runs offline without an account or Eagle. Select the animation above to try the web demo.
+**Windows x64 · 1.0.1 · Free for personal and commercial use.** Runs offline without an account or Eagle. Select the animation above to try the web demo.
 
 ## Isolate a few frames
 
@@ -46,18 +46,18 @@ For repeated scrubbing through high-resolution clips, hold the right button on a
 
 ## Install on Windows
 
-1. Open the [1.0.0 release](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0). Under **Assets**, download only **Framilo-1.0.0-win-x64-Setup.exe**. The installer includes the media tools.
+1. Open the [1.0.1 release](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.1). Under **Assets**, download only **Framilo-1.0.1-win-x64-Setup.exe**. The installer includes the media tools.
 2. This release is unsigned. Windows may report an unknown publisher. Check the hash in PowerShell from your download folder. Stop if the source is unclear, the hash differs or Windows blocks the file.
-3. Run the installer, choose a location and drag a local video into Framilo. Closing the window leaves the app in the system tray. Restore or exit it from there.
+3. Choose a location on first install. Upgrades keep the current location. Drag a clip into Framilo or select Open Video. Closing the window leaves the app in the system tray. Restore or exit it from there.
 
 <details>
 <summary>Verify the installer SHA-256</summary>
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\Framilo-1.0.0-win-x64-Setup.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Framilo-1.0.1-win-x64-Setup.exe'
 ```
 
-`17c9efef4c78afd4359e299f5ca4ff7d5f6507fd866c622db240daf671dfb43c`
+`c85d0d4a09acb11dcb409ed61bad2231de1668abf753ff0fc671e86fcf361d2b`
 
 </details>
 
@@ -76,7 +76,9 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\Framilo-1.0.0-win-x64-Setup.exe'
 
 ## Updates, backups and limitations
 
-Updates are manual. Export important notes, exit from the tray and back up `%LOCALAPPDATA%\Framilo`, any custom annotation folder, the original clips and your previous installer. Exports omit the videos but can include local paths. Check them before sharing. Read the [release notes](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0) before rolling back.
+**Updating from 1.0.0**　Export important notes, check the location of your annotations in the old settings, then quit from the system tray. Back up `%LOCALAPPDATA%\Framilo` and the actual annotation folder. Keep the original clips and the previous installer. Run the new installer and choose **立即升级** (Upgrade). Do not uninstall the old version or delete its folder first.
+
+**Finding your annotations in 1.0.1**　Go to Settings → Advanced → Import and Export Annotations → Open Annotation Folder (打开标注文件夹). Exports omit the videos but can include local paths. Check them before sharing. Read the [release notes](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.1) before rolling back.
 
 Large seeks in 4K HEVC footage can pause briefly without a proxy. An exact frame may take time to load. A few Chinese input methods may leave their suggestion window visible briefly. The web demo uses silent sample clips and resets on refresh.
 
@@ -96,7 +98,7 @@ node scripts/build-task-host.cjs
 node scripts/assemble-standalone.cjs
 ```
 
-Download `Framilo-ffmpeg-9.0.2-win-x64.zip` from the [same release](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0). Check it against `archiveSha256` in `scripts/installer/media.json` and extract it. Substitute the absolute folder path below.
+Download `Framilo-ffmpeg-9.0.2-win-x64.zip` from the [same release](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.1). Check it against `archiveSha256` in `scripts/installer/media.json` and extract it. Substitute the absolute folder path below.
 
 ```powershell
 node scripts/prepare-standalone-tools.cjs "C:\path\to\extracted-tools"
@@ -113,6 +115,6 @@ To assemble both apps in a separate checkout, replace the final assembly command
 
 Please include your app version, Windows version, codec and reproduction steps in [GitHub Issues](https://github.com/kekedouou/Framilo/issues). Leave out personal paths, note bundles and footage you do not have permission to share.
 
-The 1.0.0 application is free for personal and commercial use. The project's own source is available for inspection. No open-source license or additional rights to reuse or redistribute it have been granted. [Third-party terms](https://github.com/kekedouou/Framilo/blob/standalone-v1.0.0/THIRD-PARTY.txt) apply to their respective components.
+The 1.0.1 application is free for personal and commercial use. The project's own source is available for inspection. No open-source license or additional rights to reuse or redistribute it have been granted. [Third-party terms](https://github.com/kekedouou/Framilo/blob/standalone-v1.0.1/THIRD-PARTY.txt) apply to their respective components.
 
 Footage from [Wing It!](https://studio.blender.org/projects/wing-it/pages/licensing/) © Blender Foundation, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The excerpt was muted, resized, transcoded and recorded with annotations in Framilo.

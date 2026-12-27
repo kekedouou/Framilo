@@ -21,7 +21,7 @@
   const panels=[1,2].map(()=>{const p=make('section','shell-advanced shell-settings-level'),content=make('div','shell-settings-body');p.append(content);p.hidden=true;mount.append(p);return{node:p,content};});
   let path=[],hintTimer=null,signature='',rendering=false,alignFrame=null,scrubbing=false;
   const fade=find('drawingFadeSeconds'),cancelScrub=fade?bindSecondsScrub(fade,win,on,value=>{scrubbing=value;if(!value)signature='';}):()=>{};
-  const names={qualitySelect:'画质',display:'显示',drawingFadeSeconds:'标注淡入淡出',wheelFrames:'滚轮逐帧',advanced:'高级',storage:'存储',memoryMiB:'内存额度',proxyQuota:'代理额度',rateStep:'倍速步长',proxyEncoder:'代理生成',decoderPreference:'播放解码'};
+  const names={qualitySelect:'画质',display:'显示',drawingFadeSeconds:'标注淡入淡出',wheelFrames:'滚轮逐帧',advanced:'高级',memoryMiB:'内存额度',proxyQuota:'代理额度',rateStep:'倍速步长',proxyEncoder:'代理生成',decoderPreference:'播放解码'};
   const helps={qualitySelect:'画面清晰度。选择后点“应用”。',drawingFadeSeconds:'标注在前后几帧逐渐显隐；0为关闭。',wheelFrames:'滚轮每格前进或后退几帧。',memoryMiB:'用于缓存画面的内存上限。',rateStep:'每次加速或减速的幅度。',showDrawings:'显示或隐藏标注，H也可切换。',drawingToolbar:'显示圈画按钮，也可用右键轮盘。',showCacheStrip:'绿色表示已放进内存的画面。'};
   if(extension?.chooseQuality)helps.qualitySelect='播放时选择画质立即切换。';
   helps.proxyQuota='额度用完后停止自动生成和提醒，仍可手动生成。';
@@ -67,8 +67,7 @@
         row.append(auto);p.content.append(row);
         branch(p.content,'proxyQuota');
       }
-      if(extension){const storage=button('存储',()=>openPath(path[1]==='storage'?['advanced']:['advanced','storage']));storage.dataset.setting='storage';storage.setAttribute('aria-expanded',String(path[1]==='storage'));p.content.append(storage);
-        p.content.append(button('标注导入与导出',extension.exchange));}}
+      if(extension)p.content.append(button('标注导入与导出',extension.exchange));}
     else if(id==='proxyQuota'&&extension?.proxyOptions){
       const current=extension.proxyOptions().quota;
       const choices=[];
@@ -81,15 +80,6 @@
         choices.push(b);p.content.append(b);
       }
       p.content.append(make('div','fm-quota','已用 '+(extension.proxyUsage()/1e9).toFixed(2)+' GB'));
-    }
-    else if(id==='storage'&&extension){
-      for(const [key,label] of [['dataRoot','标注数据'],['cacheRoot','缓存']]){
-        const control=button(label,()=>extension.choose(key));
-        control.title=extension.paths()[key]||'';
-        p.content.append(control);
-      }
-      const clearCache=find('cacheClearOther');
-      if(clearCache){clearCache.textContent='清除视频缓存';move(p.content,clearCache);}
     }
     else{const control=find(id);if(!control)return;
      if(id==='qualitySelect'&&extension){

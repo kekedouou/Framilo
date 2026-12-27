@@ -3,7 +3,7 @@
 <p align="center">把动作拆成帧，把笔记留在画面上。<br>给动画师、特效师和剪辑师的 Windows 视频参考工具。</p>
 <p align="center">
   <a href="README.en.md">English</a> ·
-  <a href="https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0"><b>下载 Windows 版</b></a> ·
+  <a href="https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.1"><b>下载 Windows 版</b></a> ·
   <a href="https://kekedouou.github.io/Framilo/">官网</a> ·
   <a href="https://kekedouou.github.io/Framilo/#try">在线体验</a> ·
   <a href="https://kekedouou.github.io/Framilo/guide.html">使用指南</a>
@@ -13,7 +13,7 @@
 
 镜头只有两秒。角色抬头，头盔脱落，翻转着飞了出去。用 Framilo 看参考时，你可以把「什么时候脱落」和「怎么转的」分成两条笔记，各自留在对应的画面上。
 
-**Windows x64 · 1.0.0 · 个人与商业使用免费**。独立版离线运行，无需账号或 Eagle。点击上方动图可在官网试用内置样片。
+**Windows x64 · 1.0.1 · 个人与商业使用免费**。独立版离线运行，无需账号或 Eagle。点击上方动图可在官网试用内置样片。
 
 ## 选出要反复看的几帧
 
@@ -46,18 +46,18 @@
 
 ## Windows 独立版
 
-1. 打开 [1.0.0 发行页](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0)，在 **Assets** 中只下载 **Framilo-1.0.0-win-x64-Setup.exe**。安装包已包含媒体工具。
-2. 首版未做数字签名，Windows 可能提示发布者未知。在下载目录用 PowerShell 核对下方摘要。来源不明、摘要不符或系统阻止时，请停止安装。
-3. 运行安装程序，选择安装位置。打开 Framilo，把本地视频拖进窗口。关闭窗口后程序会驻留，从系统托盘可以恢复或退出。
+1. 打开 [1.0.1 发行页](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.1)，在 **Assets** 中只下载 **Framilo-1.0.1-win-x64-Setup.exe**。安装包已包含媒体工具。
+2. 安装包未做数字签名，Windows 可能提示发布者未知。在下载目录用 PowerShell 核对下方摘要。来源不明、摘要不符或系统阻止时，请停止安装。
+3. 首次安装时选择程序位置。升级会沿用原位置。打开 Framilo，把视频拖进窗口或点击「打开视频」。关闭窗口后程序会驻留，从系统托盘可以恢复或退出。
 
 <details>
 <summary>核对安装包 SHA-256</summary>
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\Framilo-1.0.0-win-x64-Setup.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Framilo-1.0.1-win-x64-Setup.exe'
 ```
 
-`17c9efef4c78afd4359e299f5ca4ff7d5f6507fd866c622db240daf671dfb43c`
+`c85d0d4a09acb11dcb409ed61bad2231de1668abf753ff0fc671e86fcf361d2b`
 
 </details>
 
@@ -76,7 +76,9 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\Framilo-1.0.0-win-x64-Setup.exe'
 
 ## 更新、备份与限制
 
-采用手动覆盖升级。升级前导出重要标注，从托盘退出程序，备份 `%LOCALAPPDATA%\Framilo`、自选标注目录、原片和旧安装包。标注导出包不含视频，可能带有文件路径，分享前请检查。需要回退时请先读[发行说明](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0)。
+**从 1.0.0 升级**　先导出重要标注，在旧版设置中记下标注目录，再从系统托盘退出。备份 `%LOCALAPPDATA%\Framilo` 和实际标注目录，另存原片和旧安装包。直接运行新安装包，选择「立即升级」。请勿先卸载旧版或手动删除程序目录。
+
+**在 1.0.1 查找标注**　打开「设置 → 高级 → 标注导入与导出 → 打开标注文件夹」。标注导出包不含视频，可能带有文件路径，分享前请检查。需要回退时请先读[发行说明](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.1)。
 
 无代理的 4K HEVC 视频首次大幅拖动时可能短暂停顿，远跳可能需要等待准确帧。个别中文输入法的候选框可能短时残留。官网仅演示内置静音片段，网页中的操作在刷新后清空。
 
@@ -96,7 +98,7 @@ node scripts/build-task-host.cjs
 node scripts/assemble-standalone.cjs
 ```
 
-从[同次发行](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.0)下载 `Framilo-ffmpeg-9.0.2-win-x64.zip`，按 `scripts/installer/media.json` 的 `archiveSha256` 核验并解压。然后执行
+从[同次发行](https://github.com/kekedouou/Framilo/releases/tag/standalone-v1.0.1)下载 `Framilo-ffmpeg-9.0.2-win-x64.zip`，按 `scripts/installer/media.json` 的 `archiveSha256` 核验并解压。然后执行
 
 ```powershell
 node scripts/prepare-standalone-tools.cjs "解压目录绝对路径"
@@ -113,6 +115,6 @@ node scripts/prepare-standalone-tools.cjs "解压目录绝对路径"
 
 在 [GitHub Issues](https://github.com/kekedouou/Framilo/issues) 反馈时，请附上版本、系统、视频编码和复现步骤。请勿公开私人路径、标注包或未获授权的作品。
 
-首版应用可免费用于个人和商业工作。自有源码公开供查阅，暂未采用开源许可证，未另行授予再利用或再发行许可。第三方组件适用[各自许可](https://github.com/kekedouou/Framilo/blob/standalone-v1.0.0/THIRD-PARTY.txt)。
+应用可免费用于个人和商业工作。自有源码公开供查阅，暂未采用开源许可证，未另行授予再利用或再发行许可。第三方组件适用[各自许可](https://github.com/kekedouou/Framilo/blob/standalone-v1.0.1/THIRD-PARTY.txt)。
 
 动图与截图使用 [Wing It!](https://studio.blender.org/projects/wing-it/pages/licensing/) © Blender Foundation 的节选。片段经静音、缩放、转码，在 Framilo 中添加标注后录制。影片素材遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。

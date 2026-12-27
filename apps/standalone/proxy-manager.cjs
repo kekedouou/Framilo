@@ -111,7 +111,10 @@ function createManager({options,cacheRoot,tools,notify=()=>{},takeover=()=>{},ge
       if(t.abort.signal.aborted || !t.manual && (!visible || watching!==row.id || allowed(t.high)!=='auto'))return;
       await generate(t,{cacheRoot,tools,limit,update,hardware:t.hardware});
     }).catch(error=>{
-      if(!t.abort.signal.aborted)errors.set(row.id,error.message);
+      if(!t.abort.signal.aborted) {
+        const full=error.code==='ENOSPC'||/空间不足|ENOSPC|No space left on device/i.test(error.message);
+        errors.set(row.id,full?'磁盘空间不足，已停止生成代理。可在视频封面删除不需要的代理后重试，原片仍可播放。':error.message);
+      }
     }).finally(()=>{
       tasks.delete(row.id);running=null;
       notify(row.id,true);

@@ -68,20 +68,20 @@ jobs:
               const value = await api('git/ref/' + ref);
               assert.equal(value.ref, 'refs/' + ref);
               assert.equal(value.object.type, 'commit');
-              const expected = ref === 'heads/main' ? env.GITHUB_SHA : plan.releaseCommit;
+              const expected = ref === 'heads/main' || plan.releaseCommit === 'same-as-main' ? env.GITHUB_SHA : plan.releaseCommit;
               assert.match(expected, /^[0-9a-f]{40}$/);
               assert.equal(value.object.sha, expected, 'Unexpected target for ' + ref);
             }
           }
           const plan = {
-            "tag": "standalone-v1.0.0",
-            "releaseCommit": "c26b7d89f1bb24f6e2062cd427f7559dbd45f8a9",
-            "site": "339eb551b79a0c6922cc58c10ad4bcd2132ee1b1811f8784aa8d7e011e8795d8",
+            "tag": "standalone-v1.0.1",
+            "releaseCommit": "same-as-main",
+            "site": "91e55353777ac1e5392c988a90f9525bb89ea38c8cf28584bdc8f731a5780915",
             "assets": [
               {
-                "name": "Framilo-1.0.0-win-x64-Setup.exe",
-                "size": 143906816,
-                "sha256": "17c9efef4c78afd4359e299f5ca4ff7d5f6507fd866c622db240daf671dfb43c"
+                "name": "Framilo-1.0.1-win-x64-Setup.exe",
+                "size": 143955456,
+                "sha256": "c85d0d4a09acb11dcb409ed61bad2231de1668abf753ff0fc671e86fcf361d2b"
               },
               {
                 "name": "Framilo-ffmpeg-9.0.2-win-x64.zip",
@@ -101,7 +101,7 @@ jobs:
               {
                 "name": "SHA256SUMS.txt",
                 "size": 374,
-                "sha256": "f2b96f3acb8ef2a0a477bf605898321c1821be84e4d23ce6f9d2a069d19f337b"
+                "sha256": "ca8848fc8840ff7da5665c8c6650112e799cafd4ce7d7cb797e942e10518830d"
               }
             ]
           };
